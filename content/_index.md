@@ -23,7 +23,7 @@ title = "The office"
     <button class="primary sendmain" id="chatDebateQuick" type="button">Send</button>
   </div>
   <div class="btnrow seats" id="chatSeats" aria-label="Ask a guest - each one is a different real model">
-    <p class="seatlabel">Who answers? Tap a guest:</p>
+    <p class="seatlabel">Everyone in the room answers each message.</p>
     <button class="ghost seat" type="button" data-seat="chatgpt">ChatGPT</button>
     <button class="ghost seat" type="button" data-seat="meta">Meta AI</button>
     <button class="ghost seat" type="button" data-seat="mistral">Mistral</button>

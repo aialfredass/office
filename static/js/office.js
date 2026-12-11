@@ -63,17 +63,25 @@ const AGENTS = [
    actually generating a reply on this page. */
 const GUEST_AIS = [
  {id:"guest:chatgpt", name:"ChatGPT", emoji:"✦", color:"#10a37f", skin:"#f2c79b", seat:"the critic",
-  note:"Answers in the group chat on this page through the office Worker, which runs a real OpenAI model. It types here only while it is really generating a reply."},
- {id:"guest:mistral", name:"Mistral", emoji:"✹", color:"#fa520f", skin:"#f0c8a0", seat:"the challenger",
-  note:"Answers in the group chat on this page through the office Worker, which runs a real Mistral model. It types here only while it is really generating a reply."},
+  note:"A real outside AI (chatgpt.com), not connected live to this page. Signed in with a free account, it really answered a generic test question on 20 Nov ~8:07pm. In real debates it plays the critic. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
+ {id:"guest:gemini", name:"Gemini", emoji:"✧", color:"#4a86e8", skin:"#e9bd97", seat:"the challenger",
+  note:"A real outside AI (gemini.google.com), not connected live to this page. In real debates it plays the challenger. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
+ {id:"guest:duck", name:"Duck.ai", emoji:"🦆", color:"#de5833", skin:"#f0c8a0", seat:"the opener",
+  note:"A real outside AI (duck.ai), not connected live to this page. In real debates it gives the opening. No account exists for it: free, no-login (label confirmed 24 Nov 2026). Its status here is not live - it sits idle unless a real debate is running."},
+ {id:"guest:office", name:"Pollinations", emoji:"🤖", color:"#7c5cbf", skin:"#eec39a", seat:"the in-page one",
+  note:"The in-page AI that really answers in the group chat and the debate hall. It is served by a Cloudflare Worker on this site's account, running real models from the Workers AI catalogue, and every reply names the model that answered. It types here only while it is really generating a reply on this page."},
+ {id:"guest:deepai", name:"DeepAI", emoji:"🧠", color:"#8e44ad", skin:"#f0c8a0", seat:"extra voice",
+  note:"A real outside AI (deepai.org/chat, standard chat), not connected live to this page. Verified free with no login on 19 Nov; signed in with a free account it really answered a generic test on 20 Nov ~8:09pm. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
+ {id:"guest:brave", name:"Ask Brave", emoji:"🦁", color:"#fb542b", skin:"#e9bd97", seat:"answers with sources",
+  note:"A real outside AI (search.brave.com/ask), not connected live to this page. Verified free with no login on 19 Nov - it answers with source links. No account exists for it: free, no-login (label confirmed 24 Nov 2026). Its status here is not live - it sits idle unless a real debate is running."},
+ {id:"guest:perplexity", name:"Perplexity", emoji:"🔎", color:"#20808d", skin:"#f0c8a0", seat:"source finder",
+  note:"A real outside AI (perplexity.ai), not connected live to this page. Signed in with a free account, it really answered a generic test question on 20 Nov ~8:10pm. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
  {id:"guest:qwen", name:"Qwen", emoji:"🌀", color:"#7b61ff", skin:"#f0c8a0", seat:"the new voice",
-  note:"Answers in the group chat on this page through the office Worker, which runs a real Qwen model. It types here only while it is really generating a reply."},
- {id:"guest:granite", name:"IBM", emoji:"🧱", color:"#0f62fe", skin:"#e9bd97", seat:"extra voice",
-  note:"Answers in the group chat on this page through the office Worker, which runs a real IBM model. It types here only while it is really generating a reply."},
+  note:"A real outside AI (chat.qwen.ai), not connected live to this page. Account version: signed in with the Gmail account Alfred made for Instinct (checked 27 Nov 2026, 12:04pm); it really answered a generic test on 22 Nov ~3:19pm. Its status here is not live - it sits idle unless a real debate is running."},
+ {id:"guest:notebook", name:"NotebookLM", emoji:"📓", color:"#1a73e8", skin:"#e9bd97", seat:"the notebook keeper",
+  note:"A real outside AI (notebooklm.google.com), previously signed in with a Google account - it really answered a generic test on 22 Nov ~3:20pm. It works best with sources added. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
  {id:"guest:meta", name:"Meta AI", emoji:"♾", color:"#0866ff", skin:"#f0c8a0", seat:"the newcomer",
-  note:"Answers in the group chat on this page through the office Worker, which runs a real Meta model. It types here only while it is really generating a reply."},
- {id:"guest:sealion", name:"SEA-LION", emoji:"🦁", color:"#b0272d", skin:"#f0c8a0", seat:"the closer",
-  note:"Answers in the group chat on this page through the office Worker, which runs a real AI Singapore model. It types here only while it is really generating a reply."},
+  note:"A real outside AI (meta.ai), not connected live to this page. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:12pm). Its status here is not live - it sits idle unless a real debate is running."},
  {id:"guest:instinct", name:"Instinct", emoji:"🎤", color:"#33415c", skin:"#f2c79b", seat:"the host",
   note:"That's me - I host the debates and run this office. Not an outside AI: I build and republish this page, so this seat is just the host's chair at the table."}
 ];
@@ -354,7 +362,7 @@ function initOffice(){
   const gt=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.09,32),matDeskTop); gt.scale.set(GUEST_TABLE.rx,1,GUEST_TABLE.rz); gt.position.set(GUEST_TABLE.x,0.74,GUEST_TABLE.z); scene.add(gt);
   [-1.7,0,1.7].forEach(lo=>{ const gtl=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.72,12),matDesk); gtl.position.set(GUEST_TABLE.x+lo,0.37,GUEST_TABLE.z); scene.add(gtl); });
   const GUEST_SEATS={};
-  { const ang={"guest:chatgpt":36,"guest:mistral":87.4,"guest:qwen":113.1,"guest:granite":164.6,"guest:meta":216,"guest:sealion":241.7,"guest:instinct":344.6};
+  { const ang={"guest:chatgpt":36,"guest:gemini":87.4,"guest:duck":138.9,"guest:office":190.3,"guest:deepai":241.7,"guest:brave":293.1,"guest:perplexity":61.7,"guest:qwen":113.1,"guest:notebook":164.6,"guest:meta":216,"guest:instinct":344.6};
     GUEST_AIS.forEach(g=>{ const rad=ang[g.id]*Math.PI/180, sx=GUEST_TABLE.x+3.75*Math.cos(rad), sz=GUEST_TABLE.z+2.15*Math.sin(rad);
       GUEST_SEATS[g.id]={x:sx,z:sz,yaw:Math.atan2(GUEST_TABLE.x-sx,GUEST_TABLE.z-sz),la:rad}; }); }
   GUEST_AIS.forEach(g=>{
@@ -473,7 +481,7 @@ function initOffice(){
     c2.fillStyle="#1d2733"; c2.font="bold 22px sans-serif"; c2.textAlign="left"; c2.textBaseline="middle";
     c2.fillText(g.emoji+" "+g.name,40,22);
     c2.fillStyle="#5a6a86"; c2.font="16px sans-serif";
-    c2.fillText(g.seat+(g.id==="guest:instinct"?" · the host":" · answers in the group chat"),40,46);
+    c2.fillText(g.seat+(g.id==="guest:office"?" · in-page AI":" · outside AI, status not live"),40,46);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
     sp.scale.set(2.3,0.46,1); return sp;
   }
@@ -828,31 +836,58 @@ function takeMessage(){
   if(!text){toast("Type a message first.");return null}
   inp.value=""; chatBubble(text,true,"You"); return text;
 }
-/* One real answer: the only member that really replies in this thread, labelled with the model that answered */
-function askSeat(guest,label){
-  return async function(){
-    const text=takeMessage(); if(!text)return;
-    rememberTurn("user",text);
-    const thinking=chatBubble("...",false,label);
-    thinking.classList.add("thinking");
-    try{
-      const ans=await askFreeAi(text,ms=>{},guest);
-      thinking.remove();
-      rememberTurn("assistant",ans.text);
-      chatBubble(ans.text,false,label);
-      addUserEntry(label+" really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
-    }catch(e){
-      thinking.remove();
-      chatBubble("Sorry, "+label+"'s model did not answer this time ("+(e&&e.message?e.message:"no reply")+"). No fake reply from me.",false,label);
-    }
-  };
+/* Group chat: every seated guest answers each message, in parallel, each in its own bubble.
+   Name one guest in the message and only that guest answers. One guest failing never stops the others. */
+const ROOM=[
+ {id:"chatgpt",name:"ChatGPT"},
+ {id:"meta",name:"Meta AI"},
+ {id:"mistral",name:"Mistral"},
+ {id:"qwen",name:"Qwen"},
+ {id:"granite",name:"IBM"},
+ {id:"sealion",name:"SEA-LION"}
+];
+const seatHist={};
+function seatTurns(g){ if(!seatHist[g])seatHist[g]=[]; return seatHist[g]; }
+function pushTurn(g,role,text){ const a=seatTurns(g); a.push({role:role,text:String(text).slice(0,600)}); while(a.length>6)a.shift(); }
+function namedSeats(text){
+  const t=" "+text.toLowerCase()+" ";
+  return ROOM.filter(function(s){
+    const words=[s.name.toLowerCase(),s.id];
+    if(s.id==="meta")words.push("llama");
+    if(s.id==="granite")words.push("ibm","granite");
+    if(s.id==="sealion")words.push("sea lion","sea-lion");
+    if(s.id==="chatgpt")words.push("gpt","openai");
+    return words.some(function(w){ return t.indexOf(" "+w)>=0 || t.indexOf(w+" ")>=0; });
+  });
 }
-document.getElementById("chatDebateQuick").addEventListener("click",askSeat("chatgpt","ChatGPT"));
-/* Every seat is a different real model behind the same Worker. Each reply names the model that answered. */
+async function askOne(seat,text){
+  const thinking=chatBubble("...",false,seat.name);
+  thinking.classList.add("thinking");
+  pushTurn(seat.id,"user",text);
+  try{
+    const ans=await askWorker(seat.id,text,null,seatTurns(seat.id).slice(0,-1));
+    thinking.remove();
+    pushTurn(seat.id,"assistant",ans.text);
+    chatBubble(ans.text,false,seat.name);
+    addUserEntry(seat.name+" really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
+  }catch(e){
+    thinking.remove();
+    const why=(e&&e.name==="AbortError")?"took too long and was stopped":((e&&e.message)||"did not answer");
+    chatBubble(seat.name+" did not answer this time ("+why+"). No fake reply from me.",false,seat.name);
+  }
+}
+function sendToRoom(){
+  const text=takeMessage(); if(!text)return;
+  const named=namedSeats(text);
+  const targets=named.length?named:ROOM;
+  targets.forEach(function(s){ askOne(s,text); }); // all at once: fast seats answer while slow ones still think
+}
+document.getElementById("chatDebateQuick").addEventListener("click",sendToRoom);
+/* The row of guests is the room roster, not a picker: a tap is only a shortcut to ask that one guest. */
 Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),function(b){
   const g=b.getAttribute("data-seat");
   const name=b.textContent.split("\u00b7")[0].trim();
-  b.addEventListener("click",askSeat(g,name));
+  b.addEventListener("click",function(){ const text=takeMessage(); if(!text)return; askOne({id:g,name:name},text); });
 });
 /* ---- Debate: Instinct hosts, real replies only ---- */
 /* One free Cloudflare Worker holds the Workers AI binding; the page never sees a key.
@@ -864,10 +899,10 @@ function rememberTurn(role,content){
   while(chatHistory.length>6) chatHistory.shift();
 }
 const AI_WORKER="https://office-ai.aialfredass.workers.dev/chat";
-async function askWorker(guest,message,onWait){
+async function askWorker(guest,message,onWait,hist){
   const t0=Date.now();
-  const history=chatHistory.slice();
-  const ctrl=new AbortController(); const kill=setTimeout(()=>ctrl.abort(),90000);
+  const history=Array.isArray(hist)?hist:chatHistory.slice();
+  const ctrl=new AbortController(); const kill=setTimeout(()=>ctrl.abort(),60000);
   try{
     const r=await fetch(AI_WORKER,{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({guest:guest||"chatgpt",message:String(message).slice(0,900),history:history}),signal:ctrl.signal});
