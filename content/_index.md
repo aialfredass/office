@@ -18,10 +18,10 @@ title = "The office"
   <ul class="chatlog" id="chatlog"></ul>
   <div class="chatrow2">
     <select id="chatWho" aria-label="Who you are talking to">
-      <option value="office">Office AI (really replies)</option>
-      <option value="chatgpt">ChatGPT (opens the real site)</option>
-      <option value="gemini">Gemini (opens the real site)</option>
-      <option value="duck">Duck.ai (opens the real site)</option>
+      <option value="office">Office AI</option>
+      <option value="chatgpt">ChatGPT</option>
+      <option value="gemini">Gemini</option>
+      <option value="duck">Duck.ai</option>
     </select>
   </div>
   <div class="chatrow2">
