@@ -22,9 +22,16 @@ title = "The office"
   <div class="btnrow keep">
     <button class="primary sendmain" id="chatDebateQuick" type="button">Send</button>
   </div>
+  <div class="btnrow seats" id="chatSeats" aria-label="Ask a guest - each one is a different real model">
+    <button class="ghost seat" type="button" data-seat="chatgpt">ChatGPT &middot; OpenAI gpt-oss-120b</button>
+    <button class="ghost seat" type="button" data-seat="gemini">Gemini &middot; Google Gemma 4 26B</button>
+    <button class="ghost seat" type="button" data-seat="meta">Meta AI &middot; Llama 3.3 70B</button>
+    <button class="ghost seat" type="button" data-seat="qwen">Qwen &middot; Qwen 3.8 27B</button>
+    <button class="ghost seat" type="button" data-seat="mistral">Mistral &middot; Mistral Small 3.1</button>
+  </div>
     <div class="btnrow">
     <button class="ghost" id="chatDebateReal" type="button">🎤 Real debate — Instinct asks the real ChatGPT, Gemini, Duck.ai, DeepAI, Ask Brave and Perplexity</button>
-    <button class="ghost" id="chatSendAi" type="button">4 voices debate · about 3 minutes on the free tier</button>
+    <button class="ghost" id="chatSendAi" type="button">4 voices debate &middot; same service, four role prompts</button>
     <button class="ghost" id="chatSendWa" type="button">Send to all agents via WhatsApp</button>
     <a class="ghost" href="{{ "guests/" | relURL }}" style="text-decoration:none">The outside AIs open on their own sites &rarr; AI guests</a>
   </div>

@@ -2,7 +2,7 @@
 title = "AI guests"
 +++
 <section class="card" aria-label="Outside AIs" style="margin: 16px 0px 0px;">
-  <p class="small" style="margin:0 0 8px">These open on their own sites. None of them answers inside the office page: the one that really answers in the group chat is the Office AI, a model served through Pollinations (free, no key), and every reply names the model that produced it.</p>
+  <p class="small" style="margin:0 0 8px">These open on their own sites. The guests that answer inside the office page are ChatGPT, Gemini, Meta AI, Qwen and Mistral: each one is a different real model from Cloudflare's Workers AI catalogue, run by the office Worker, and every reply names the model that answered. Duck.ai, DeepAI, Ask Brave, Perplexity and NotebookLM have no model of their own here, so they stay links to their own sites rather than pretend to be something they are not.</p>
 
   <h2>AI guest</h2>
     <div class="launch">
