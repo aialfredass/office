@@ -840,6 +840,7 @@ function takeMessage(){
    Name one guest in the message and only that guest answers. One guest failing never stops the others. */
 const ROOM=[
  {id:"chatgpt",name:"ChatGPT"},
+ {id:"gemini",name:"Gemini"},
  {id:"meta",name:"Meta AI"},
  {id:"mistral",name:"Mistral"},
  {id:"qwen",name:"Qwen"},
@@ -854,6 +855,7 @@ function namedSeats(text){
   return ROOM.filter(function(s){
     const words=[s.name.toLowerCase(),s.id];
     if(s.id==="meta")words.push("llama");
+    if(s.id==="gemini")words.push("gemma");
     if(s.id==="granite")words.push("ibm","granite");
     if(s.id==="sealion")words.push("sea lion","sea-lion");
     if(s.id==="chatgpt")words.push("gpt","openai");
@@ -866,6 +868,7 @@ async function askOne(seat,text){
   pushTurn(seat.id,"user",text);
   try{
     const ans=await askWorker(seat.id,text,null,seatTurns(seat.id).slice(0,-1));
+    if(ans.guest&&ans.guest!==seat.id) throw new Error("a different guest answered, so it was dropped");
     thinking.remove();
     pushTurn(seat.id,"assistant",ans.text);
     chatBubble(ans.text,false,seat.name);
@@ -883,12 +886,6 @@ function sendToRoom(){
   targets.forEach(function(s){ askOne(s,text); }); // all at once: fast seats answer while slow ones still think
 }
 document.getElementById("chatDebateQuick").addEventListener("click",sendToRoom);
-/* The row of guests is the room roster, not a picker: a tap is only a shortcut to ask that one guest. */
-Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),function(b){
-  const g=b.getAttribute("data-seat");
-  const name=b.textContent.split("\u00b7")[0].trim();
-  b.addEventListener("click",function(){ const text=takeMessage(); if(!text)return; askOne({id:g,name:name},text); });
-});
 /* ---- Debate: Instinct hosts, real replies only ---- */
 /* One free Cloudflare Worker holds the Workers AI binding; the page never sees a key.
    Every reply is labelled with the model that actually produced it and how long it took. */
@@ -909,7 +906,7 @@ async function askWorker(guest,message,onWait,hist){
     clearTimeout(kill);
     const j=await r.json().catch(()=>null);
     if(!r.ok||!j||j.error) throw new Error((j&&j.error)||("http "+r.status));
-    if(!j.text) throw new Error("empty reply");
+    if(!j.text||j.text==="(no reply)") throw new Error("no reply");
     lastAiCall=Date.now();
     return {text:String(j.text).slice(0,900), model:j.model||guest, ms:(typeof j.ms==="number"?j.ms:Date.now()-t0), guest:j.guest||guest};
   }catch(e){ clearTimeout(kill); throw e; }
