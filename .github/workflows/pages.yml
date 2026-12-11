@@ -36,6 +36,11 @@ jobs:
           hugo-version: '0.140.2'
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Pull the published status file (falls back to the committed data)
+        # A failed, unusable or older fetch leaves data/office.json exactly as committed.
+        env:
+          OFFICE_STATUS_URL: ${{ vars.OFFICE_STATUS_URL }}
+        run: python3 scripts/office_data.py
       - name: Build
         id: build
         run: |
