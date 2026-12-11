@@ -836,9 +836,8 @@ function takeMessage(){
   if(!text){toast("Type a message first.");return null}
   inp.value=""; chatBubble(text,true,"You"); return text;
 }
-/* Group chat: every seated guest answers each message, in parallel, each in its own bubble.
-   Name one guest in the message and only that guest answers. One guest failing never stops the others. */
-const ROOM=[
+/* One guest answers: he taps the guest he wants, and only that guest replies. */
+const SEATS=[
  {id:"chatgpt",name:"ChatGPT"},
  {id:"gemini",name:"Gemini"},
  {id:"meta",name:"Meta AI"},
@@ -850,19 +849,15 @@ const ROOM=[
 const seatHist={};
 function seatTurns(g){ if(!seatHist[g])seatHist[g]=[]; return seatHist[g]; }
 function pushTurn(g,role,text){ const a=seatTurns(g); a.push({role:role,text:String(text).slice(0,600)}); while(a.length>6)a.shift(); }
-function namedSeats(text){
-  const t=" "+text.toLowerCase()+" ";
-  return ROOM.filter(function(s){
-    const words=[s.name.toLowerCase(),s.id];
-    if(s.id==="meta")words.push("llama");
-    if(s.id==="gemini")words.push("gemma");
-    if(s.id==="granite")words.push("ibm","granite");
-    if(s.id==="sealion")words.push("sea lion","sea-lion");
-    if(s.id==="chatgpt")words.push("gpt","openai");
-    return words.some(function(w){ return t.indexOf(" "+w)>=0 || t.indexOf(w+" ")>=0; });
+let pickedSeat="chatgpt";
+function markPicked(){
+  Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),function(b){
+    const on=b.getAttribute("data-seat")===pickedSeat;
+    if(on){b.classList.add("picked")}else{b.classList.remove("picked")}
+    b.setAttribute("aria-pressed",on?"true":"false");
   });
 }
-async function askOne(seat,text){
+async function askSeat(seat,text){
   const thinking=chatBubble("...",false,seat.name);
   thinking.classList.add("thinking");
   pushTurn(seat.id,"user",text);
@@ -879,13 +874,21 @@ async function askOne(seat,text){
     chatBubble(seat.name+" did not answer this time ("+why+"). No fake reply from me.",false,seat.name);
   }
 }
-function sendToRoom(){
+function askPicked(){
   const text=takeMessage(); if(!text)return;
-  const named=namedSeats(text);
-  const targets=named.length?named:ROOM;
-  targets.forEach(function(s){ askOne(s,text); }); // all at once: fast seats answer while slow ones still think
+  const seat=SEATS.filter(function(s){return s.id===pickedSeat})[0]||SEATS[0];
+  askSeat(seat,text);
 }
-document.getElementById("chatDebateQuick").addEventListener("click",sendToRoom);
+document.getElementById("chatDebateQuick").addEventListener("click",askPicked);
+Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),function(b){
+  b.addEventListener("click",function(){
+    pickedSeat=b.getAttribute("data-seat");
+    markPicked();
+    const inp=document.getElementById("chatText");
+    if(inp&&inp.value.trim())askPicked(); // a tap with a message ready sends it to that guest
+  });
+});
+markPicked();
 /* ---- Debate: Instinct hosts, real replies only ---- */
 /* One free Cloudflare Worker holds the Workers AI binding; the page never sees a key.
    Every reply is labelled with the model that actually produced it and how long it took. */
