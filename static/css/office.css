@@ -1,0 +1,227 @@
+
+:root{
+  --bg:#e8ecf4; --wall:#dfe6f2; --floor:#cfd8e8; --card:#ffffff; --ink:#1d2733;
+  --muted:#66707e; --line:#d5dce8; --accent:#3b6fe0; --accent2:#22a06b;
+  --shadow:rgba(30,45,70,.18);
+  --good:#22a06b; --think:#e0a23b; --idle:#9aa5b3; --done:#3b6fe0; --you:#7a4fd0; --real:#22a06b; --demo:#8a93a1;
+}
+body.night{
+  --bg:#10151f; --wall:#161d2b; --floor:#1c2536; --card:#1d2635; --ink:#e8edf5;
+  --muted:#8d99ad; --line:#2c3850; --accent:#5b8cff; --accent2:#2fd38a;
+  --shadow:rgba(0,0,0,.5);
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); padding:10px 10px 40px; max-width:760px; margin:0 auto; overflow-x:hidden}
+h1{font-size:1.25rem}
+h2{font-size:1.02rem; margin-bottom:2px}
+.sub{font-size:.74rem; color:var(--muted); margin-bottom:8px; line-height:1.45}
+.small{font-size:.78rem; color:var(--muted)}
+.badge{display:inline-block; font-size:.68rem; font-weight:700; letter-spacing:.06em; padding:3px 8px; border-radius:99px; vertical-align:middle}
+.badge.demo{background:#f0e6c8; color:#8a6d1a}
+body.night .badge.demo{background:#3a3319; color:#e3c96b}
+header{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 2px 4px}
+header .spacer{flex:1}
+button{font:inherit; cursor:pointer}
+.iconbtn{background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:8px 12px; font-size:.85rem; box-shadow:0 1px 3px var(--shadow)}
+.iconbtn:active{transform:scale(.96)}
+.honest{background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:8px 10px; font-size:.75rem; color:var(--muted); margin:6px 0 12px; line-height:1.45}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:12px; box-shadow:0 2px 10px var(--shadow)}
+
+/* ---------- 3D STAGE ---------- */
+#stage3d{position:relative; width:100%; height:400px; border-radius:12px; overflow:hidden; background:linear-gradient(#dfe6f2,#cfd8e8); touch-action:none}
+body.night #stage3d{background:linear-gradient(#161d2b,#10151f)}
+#stage3d canvas{display:block; width:100%; height:100%}
+#stage3d .clock{position:absolute; top:8px; right:10px; background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:9px; padding:3px 9px; font-size:.75rem; font-weight:700; box-shadow:0 1px 4px var(--shadow); pointer-events:none; z-index:3}
+#stage3d .hint{position:absolute; bottom:8px; left:10px; background:rgba(20,28,40,.55); color:#fff; border-radius:9px; padding:3px 9px; font-size:.66rem; pointer-events:none; z-index:3}
+#stage3d .demotag{position:absolute; top:8px; left:10px; background:rgba(20,28,40,.55); color:#ffe9a8; border-radius:9px; padding:3px 9px; font-size:.66rem; font-weight:700; pointer-events:none; z-index:3}
+#bubble3d{position:absolute; display:none; width:170px; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 9px; font-size:.68rem; line-height:1.35; box-shadow:0 4px 14px var(--shadow); z-index:4; pointer-events:none}
+#bubble3d .cur{color:var(--muted); font-size:.64rem}
+.statusdot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:3px; vertical-align:1px}
+.statusdot.working{background:var(--good); animation:pulse 1.2s infinite}
+.statusdot.thinking{background:var(--think); animation:pulse 1.6s infinite}
+.statusdot.idle{background:var(--idle)}
+.statusdot.done{background:var(--done)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- BOARD ---------- */
+.boardrow{display:flex; align-items:center; gap:8px; padding:8px 6px; border-bottom:1px solid var(--line); font-size:.8rem}
+.boardrow:last-child{border-bottom:none}
+.boardrow .who{min-width:104px; font-weight:600; font-size:.76rem}
+.boardrow .task{flex:1; color:var(--muted); font-size:.76rem; line-height:1.35}
+.boardrow .task b{color:var(--ink); font-weight:600}
+.tag{font-size:.6rem; font-weight:700; padding:2px 6px; border-radius:99px; white-space:nowrap}
+.tag.real{background:#d9f3e6; color:#16794e}
+.tag.demo{background:#e4e8ee; color:#5c6672}
+.tag.you{background:#e9e1fa; color:#6640b8}
+body.night .tag.real{background:#10321f; color:#5fd39a}
+body.night .tag.demo{background:#262f40; color:#97a3b6}
+body.night .tag.you{background:#2c2145; color:#b79cf0}
+.bar{height:4px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:4px}
+.bar>i{display:block; height:100%; width:0%; background:var(--accent2); border-radius:3px; transition:width .3s}
+.ckbox{width:22px; height:22px; border-radius:7px; border:2px solid var(--line); background:var(--card); flex:none; font-size:.8rem; color:var(--good); display:flex; align-items:center; justify-content:center}
+.ckbox.done{border-color:var(--good); background:#d9f3e6}
+body.night .ckbox.done{background:#10321f}
+
+/* ---------- FORMS ---------- */
+.assignrow{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.assignrow select,.assignrow input{flex:1; min-width:0; font:inherit; font-size:.82rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+.assignrow select{flex:0 0 130px}
+.primary{background:var(--accent); color:#fff; border:none; border-radius:12px; padding:11px 16px; font-weight:700; font-size:.88rem; box-shadow:0 2px 6px var(--shadow)}
+.primary:active{transform:scale(.97)}
+
+/* ---------- CHAT ---------- */
+.chatlog{list-style:none; max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px}
+.chatlog li{max-width:88%; padding:8px 11px; border-radius:13px; font-size:.8rem; line-height:1.4; animation:slidein .3s}
+.chatlog li.me{align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px}
+.chatlog li.bot{align-self:flex-start; background:var(--bg); border:1px solid var(--line); border-bottom-left-radius:4px}
+.chatlog li .who{display:block; font-size:.62rem; font-weight:700; margin-bottom:2px; opacity:.75}
+.chatlog li.me .who{color:#fff}
+.chatlog li.thinking{opacity:.7; font-style:italic}
+@keyframes slidein{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+.chatrow{display:flex; gap:6px; flex-wrap:wrap}
+.chatrow select{flex:0 0 150px; font:inherit; font-size:.82rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+.chatrow input{flex:1; min-width:0; font:inherit; font-size:.82rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+
+/* ---------- DIARY ---------- */
+.diary{list-style:none; max-height:260px; overflow-y:auto}
+.diary li{display:flex; gap:7px; align-items:baseline; padding:6px 4px; border-bottom:1px dashed var(--line); font-size:.76rem; line-height:1.4}
+.diary li:last-child{border-bottom:none}
+.diary time{flex:none; color:var(--muted); font-size:.68rem; min-width:74px}
+
+/* ---------- SCREENSHOT ---------- */
+.shotbox{margin:10px 0 4px}
+.shotbox img{width:100%; border-radius:10px; border:1px solid var(--line); display:block}
+.shotbox figcaption{font-size:.68rem; color:var(--muted); margin-top:4px; line-height:1.4}
+.reqlog{list-style:none; font-size:.72rem; color:var(--muted); margin-top:6px}
+.reqlog li{padding:2px 0}
+
+/* ---------- REAL AI LINKS ---------- */
+.launch{display:flex; flex-direction:column; gap:8px}
+.launch a{display:flex; gap:10px; align-items:center; text-decoration:none; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px}
+.launch a:active{transform:scale(.98)}
+.launch .ico{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex:none; background:#fff; border:1px solid var(--line)}
+.launch small{display:block; color:var(--muted); font-size:.68rem}
+footer{font-size:.68rem; color:var(--muted); text-align:center; line-height:1.6; margin-top:8px}
+.toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%) translateY(80px); background:#1d2733; color:#fff; padding:10px 16px; border-radius:12px; font-size:.78rem; opacity:0; transition:.3s; max-width:88vw; z-index:99; box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#selftest-out{display:none; white-space:pre-wrap; font-size:.7rem}
+
+/* ---------- REAL-version additions ---------- */
+.badge.realb{background:#d9f3e6; color:#16794e}
+body.night .badge.realb{background:#10321f; color:#5fd39a}
+.updated{font-size:.72rem; color:var(--muted); margin:2px 2px 8px; line-height:1.5}
+.updated b{color:var(--ink)}
+.statword{font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em}
+.statword.working{color:var(--good)}
+.statword.idle{color:var(--muted)}
+.boardrow .lastjob{display:block; font-size:.68rem; color:var(--muted); margin-top:2px}
+.boardrow .standjob{display:block; font-size:.68rem; color:var(--muted); margin-top:2px}
+.wanote{font-size:.72rem; color:var(--muted); margin-top:8px; line-height:1.5}
+.extrow{display:flex; gap:10px; align-items:flex-start; text-decoration:none; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px}
+.extrow .nolive{display:block; font-size:.64rem; color:var(--muted); font-style:italic; margin-top:2px}
+/* ---------- Group chat ---------- */
+.members{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+.mchip{font-size:.62rem; padding:4px 9px; border-radius:99px; border:1px solid var(--line); background:var(--bg); color:var(--muted); white-space:nowrap}
+.mchip.on{background:#d9f3e6; color:#16794e; border-color:#b6e6cf; font-weight:700}
+body.night .mchip.on{background:#10321f; color:#5fd39a; border-color:#1d4a30}
+.chatlog li.sys{align-self:center; background:none; border:none; color:var(--muted); font-size:.66rem; text-align:center; max-width:96%; padding:2px 6px; animation:none}
+.chatrow2{display:flex; margin-top:2px}
+.chatrow2 input{flex:1; min-width:0; font:inherit; font-size:.82rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+.btnrow{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.btnrow .primary{flex:1 1 170px; padding:11px 10px; font-size:.8rem}
+.btnrow .primary.wa{background:var(--accent2)}
+.btnrow .ghost{flex:1 1 90px; background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:11px 8px; font-weight:600; font-size:.8rem; box-shadow:0 1px 3px var(--shadow)}
+.btnrow .ghost:active{transform:scale(.97)}
+/* ---------- Candidates ---------- */
+.candlist{list-style:none}
+.candlist li{display:flex; gap:8px; align-items:baseline; padding:6px 4px; border-bottom:1px dashed var(--line); font-size:.78rem; line-height:1.4}
+.candlist li:last-child{border-bottom:none}
+.tag.unver{background:#f0e6c8; color:#8a6d1a}
+.tag.fail{background:#f3d9d9; color:#a03a3a}
+body.night .tag.unver{background:#3a3319; color:#e3c96b}
+body.night .tag.fail{background:#3d1f1f; color:#e08a8a}
+/* ---------- Desktop / PC layout (Alfred's ask: use the wide screen) ---------- */
+@media (min-width:900px){
+  body{max-width:1760px; padding:18px 30px 70px}
+  h1{font-size:1.5rem}
+  .honest{font-size:.82rem}
+  #stage3d{height:62vh; min-height:480px; max-height:760px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; margin-bottom:14px}
+  .grid2 .card{margin-bottom:0}
+  .grid4{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; margin-bottom:14px}
+  .grid4 .card{margin-bottom:0}
+  .chatlog{max-height:330px}
+  .diary{max-height:330px}
+  .assignrow{flex-direction:column; align-items:stretch}
+  .assignrow select{flex:0 0 auto}
+  .chatrow select{flex:0 0 220px}
+}
+/* side-by-side row: board | activity status | task box | group chat */
+@media (min-width:1200px){
+  .grid4{grid-template-columns:repeat(4,1fr)}
+  #stage3d{height:68vh; min-height:520px; max-height:800px}
+}
+@media (min-width:1700px){
+  body{max-width:1840px; padding:20px 40px 80px}
+  .chatlog{max-height:380px}
+  .diary{max-height:380px}
+}
+
+/* ---------- Design-gallery polish (ideas from siteinspire / One Page Love / Lapa Ninja, original styling) ---------- */
+::selection{background:var(--accent); color:#fff}
+h1{letter-spacing:-0.02em; font-weight:800}
+h2{letter-spacing:-0.01em; font-weight:700; display:flex; align-items:center; gap:7px}
+h2::before{content:""; width:4px; height:14px; border-radius:2px; background:var(--accent); flex:0 0 auto}
+.card{padding:14px; margin-bottom:14px; box-shadow:0 1px 2px var(--shadow), 0 4px 14px var(--shadow)}
+.honest{border-left:4px solid var(--accent2)}
+a{color:var(--accent); text-underline-offset:3px; transition:color .15s ease}
+.primary,.ghost,.iconbtn,.nightbtn{transition:transform .15s ease, box-shadow .15s ease, background .15s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+@media (hover:hover){
+  .primary:hover,.ghost:hover,.iconbtn:hover{transform:translateY(-1px); box-shadow:0 4px 12px var(--shadow)}
+  .extrow:hover{transform:translateY(-1px); box-shadow:0 4px 12px var(--shadow); border-color:var(--accent)}
+  .extrow{transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease}
+  .boardrow{transition:background .15s ease; border-radius:8px}
+  .boardrow:hover{background:var(--bg)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important; animation-duration:.01s !important}
+}
+footer{text-align:center; letter-spacing:.02em; line-height:1.6}
+/* ---------- Free AI group ---------- */
+.aigrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:10px; margin-top:10px}
+.aicard{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--bg)}
+.aicard .ainame{font-weight:700; font-size:.8rem; margin-bottom:4px}
+.aicard .aiuse{font-size:.72rem; line-height:1.45; margin:4px 0 8px}
+.aicard .ailimit{font-size:.64rem; color:var(--muted); margin-top:8px; line-height:1.4}
+.aicard .aiopen{width:100%; padding:8px 6px; font-size:.72rem; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:600; cursor:pointer}
+.aicard .aiopen:hover{border-color:var(--accent,#4a7dff)}
+.chatlog li.host{align-self:center; background:var(--card); border:1px dashed var(--line); color:var(--ink); font-size:.7rem; text-align:center; max-width:96%; padding:6px 12px; border-radius:12px}
+.btnrow .sendmain{flex:1 1 100%; padding:14px 12px; font-size:.92rem; font-weight:800}
+
+.boardrow .mini{margin-top:4px; font:inherit; font-size:.68rem; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer}
+.boardrow .mini:hover{border-color:var(--accent,#4a7dff)}
+h2{flex-wrap:wrap}
+.tagrow{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+@media(max-width:520px){h2{font-size:.9rem}}
+@media(min-width:1100px){.grid4 .card[aria-label="Group chat"]{grid-column:span 2}}
+.minitbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.minitbl th{text-align:left;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px 4px 0}
+.minitbl td{padding:6px 8px 6px 0;border-top:1px solid var(--line);vertical-align:top}
+.col2{display:flex;flex-direction:column;gap:16px;min-width:0}.col2>section{margin:0}
+
+
+.chatsimple>*:not(h2):not(.note):not(.chatlog):not(.chatrow2):not(.keep){display:none!important}
+.chatsimple .chatlog{max-height:340px;overflow:auto}
+.chatsimple .note{font-size:.78rem;color:#5b6475;margin:0 0 8px}
+.chatsimple .chatrow2 input{width:100%;font-size:16px!important;touch-action:manipulation;-webkit-user-select:text;user-select:text;padding:12px 14px;border-radius:12px}
+.chatsimple .sendmain{width:100%;margin-top:8px;font-size:16px;touch-action:manipulation;cursor:pointer;padding:12px}
+
+
+.tagrow{display:none!important}
+.mini[data-consult]{display:none!important}
+
+.chatlog li.host,.chatlog li.sys{display:none!important}.chatlog,.chatlog *{opacity:1!important;animation:none!important;transition:none!important}.chatlog li.bot{color:#1d2433!important;background:#eef2fa!important}.chatlog li.bot .who{color:#4a5468!important}#diary .tag,.demotag,#endedLabel,.nolive{display:none!important}
+.ftools{display:flex;flex-wrap:wrap;gap:8px}.ftools a{padding:8px 12px;border-radius:10px;border:1px solid #c9d2e3;background:#fff;color:#1d2433;text-decoration:none;font-size:.9rem}

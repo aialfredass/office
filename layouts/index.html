@@ -1,0 +1,9 @@
+{{ define "main" }}{{ .Content }}{{ end }}
+{{ define "scripts" }}
+<script>window.__SNAPSHOT_TS={{ now.UnixMilli }};</script>
+<script src="{{ "js/three.min.js" | relURL }}"></script>
+<script src="{{ "js/office.js" | relURL }}"></script>
+<script src="{{ "js/sky.js" | relURL }}"></script>
+<script src="{{ "js/office-cleanup.js" | relURL }}"></script>
+<script src="{{ "js/selfcheck-home.js" | relURL }}"></script>
+{{ end }}

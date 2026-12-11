@@ -1,0 +1,4 @@
+{{ define "main" }}{{ .Content }}{{ end }}
+{{ define "scripts" }}
+{{ if eq .RelPermalink ("tools/" | relURL) }}<script src="{{ "js/selfcheck-tools.js" | relURL }}"></script>{{ end }}
+{{ end }}

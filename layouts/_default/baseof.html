@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{{ if .IsHome }}Alfred's AI Office 3D{{ else }}{{ .Title }} &mdash; Alfred's AI Office 3D{{ end }}</title>
+<link rel="stylesheet" href="{{ "css/office.css" | relURL }}">
+<link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
+</head>
+<body>
+<header>
+  <h1><a href="{{ site.Home.RelPermalink }}">Alfred's AI Office 3D</a></h1>
+  <span class="spacer"></span>
+</header>
+{{ partial "nav.html" . }}
+{{- $stamp := (now.UTC.Add (time.ParseDuration "8h")).Format "2 Jan 2006, 3:04pm" -}}
+<div class="updated">Last updated <b id="lastUpdated">{{ $stamp }} MYT</b> (<span id="snapAge">just now</span>)</div>
+{{ block "main" . }}{{ end }}
+{{ block "scripts" . }}{{ end }}
+</body>
+</html>

@@ -1,0 +1,1 @@
+setInterval(function(){if(!window.OFFICE||!OFFICE.scene)return;var d=[];OFFICE.scene.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'){var p=o.geometry.parameters;if(Math.abs(p.width-.45)<.005&&Math.abs(p.height-.06)<.005&&Math.abs(p.depth-.45)<.005)d.push(o)}});d.forEach(function(o){o.parent.remove(o)})},1500)

@@ -1,0 +1,8 @@
+{{- $here := .RelPermalink -}}
+{{- $home := site.Home.RelPermalink -}}
+<nav class="navrow" aria-label="Pages">
+  <a href="{{ $home }}"{{ if eq $here $home }} class="on" aria-current="page"{{ end }}>The office</a>
+  <a href="{{ "guests/" | relURL }}"{{ if eq $here ("guests/" | relURL) }} class="on" aria-current="page"{{ end }}>AI guests</a>
+  <a href="{{ "tools/" | relURL }}"{{ if eq $here ("tools/" | relURL) }} class="on" aria-current="page"{{ end }}>Free tools</a>
+  <a href="{{ "roles/" | relURL }}"{{ if eq $here ("roles/" | relURL) }} class="on" aria-current="page"{{ end }}>Roles and mistakes</a>
+</nav>

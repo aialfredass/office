@@ -1,0 +1,8 @@
+baseURL = "https://aialfredass.github.io/office/"
+languageCode = "en"
+title = "Alfred's AI Office 3D"
+disableKinds = ["taxonomy", "term", "sitemap", "rss"]
+disableHugoGeneratorInject = true
+
+[markup.goldmark.renderer]
+unsafe = true
