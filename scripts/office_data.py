@@ -11,7 +11,7 @@ Rules:
   - Whatever is used, the page shows the data's own age, so a stale source reads as stale.
 Exit status is always 0 unless the committed file itself is broken: a bad fetch must not fail a build.
 """
-import json, os, sys, urllib.request, datetime
+import csv, io, json, os, sys, urllib.request, datetime
 
 PATH = 'data/office.json'
 MIN_AGENTS = 13
@@ -48,6 +48,28 @@ def validate(d):
     return errs
 
 
+SHEET_CSV = 'https://docs.google.com/spreadsheets/d/%s/gviz/tq?tqx=out:csv&sheet=%s'
+
+
+def read_sheet(sheet_id):
+    """Build the office data from the published sheet: Board (name,status,task,line), Activity (time,text), Meta (key,value)."""
+    def rows(tab):
+        with urllib.request.urlopen(SHEET_CSV % (sheet_id, tab), timeout=20) as r:
+            return list(csv.reader(io.StringIO(r.read().decode('utf-8', 'replace'))))
+    meta = {r[0]: r[1] for r in rows('Meta') if len(r) >= 2 and r[0]}
+    agents = []
+    for r in rows('Board')[1:]:
+        if not r or not r[0].strip():
+            continue
+        r = (r + ['', '', '', ''])[:4]
+        agents.append({'name': r[0].strip(), 'status': r[1].strip().lower(),
+                       'task': r[2].strip() or None, 'line': r[3].strip() or None})
+    activity = [{'time': r[0].strip(), 'text': r[1].strip()}
+                for r in rows('Activity')[1:] if len(r) >= 2 and r[0].strip()]
+    return {'as_of': meta.get('as_of', ''), 'as_of_label': meta.get('as_of_label', ''),
+            'updated_by': meta.get('updated_by', ''), 'agents': agents, 'activity': activity}
+
+
 def as_of(d):
     try:
         return datetime.datetime.fromisoformat(d['as_of'])
@@ -67,14 +89,18 @@ def main():
         return 1
 
     url = os.environ.get('OFFICE_STATUS_URL', '').strip()
-    if not url:
-        print('no OFFICE_STATUS_URL set: using the committed %s (as of %s)' % (PATH, current['as_of_label']))
+    sheet = os.environ.get('OFFICE_STATUS_SHEET', '').strip()
+    if not url and not sheet:
+        print('no OFFICE_STATUS_URL or OFFICE_STATUS_SHEET set: using the committed %s (as of %s)'
+              % (PATH, current['as_of_label']))
         return 0
 
     try:
-        with urllib.request.urlopen(url, timeout=20) as r:
-            body = r.read().decode('utf-8', 'replace')
-        fetched = json.loads(body)
+        if sheet:
+            fetched = read_sheet(sheet)
+        else:
+            with urllib.request.urlopen(url, timeout=20) as r:
+                fetched = json.loads(r.read().decode('utf-8', 'replace'))
     except Exception as e:
         print('fetch failed (%s): keeping the committed %s (as of %s)' % (e, PATH, current['as_of_label']))
         return 0

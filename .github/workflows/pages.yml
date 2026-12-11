@@ -40,6 +40,8 @@ jobs:
         # A failed, unusable or older fetch leaves data/office.json exactly as committed.
         env:
           OFFICE_STATUS_URL: ${{ vars.OFFICE_STATUS_URL }}
+          # published status sheet (link-viewable): Board, Activity, Meta tabs
+          OFFICE_STATUS_SHEET: 1aQmGbX1jXsOZDJBuWgviBg_Hst9APXV-sMyiAe-OnVQ
         run: python3 scripts/office_data.py
       - name: Build
         id: build
