@@ -1,6 +1,6 @@
 {{- $d := site.Data.office -}}
 {{- if not $d }}{{ errorf "data/office.json is missing: the board has no data to publish" }}{{ end -}}
-<section class="card" aria-label="Task board" style="margin: 16px 0px 0px;">
+<section class="card" aria-label="Task board" data-as-of="{{ $d.as_of }}" data-as-of-label="{{ $d.as_of_label }}" style="margin: 16px 0px 0px;">
   <h2>One job one output</h2>
     <div id="board">
 {{- range $d.agents }}
