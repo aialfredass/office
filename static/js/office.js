@@ -847,11 +847,11 @@ function askSeat(guest,label){
       const ans=await askFreeAi(text,ms=>{},guest);
       thinking.remove();
       rememberTurn("assistant",ans.text);
-      chatBubble(ans.text,false,label+" \u00b7 "+aiLabel(ans));
+      chatBubble(ans.text,false,label);
       addUserEntry(label+" really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
     }catch(e){
       thinking.remove();
-      chatBubble("Sorry, "+label+"'s model did not answer this time ("+(e&&e.message?e.message:"no reply")+"). No fake reply from me.",false,label+" \u00b7 failed honestly");
+      chatBubble("Sorry, "+label+"'s model did not answer this time ("+(e&&e.message?e.message:"no reply")+"). No fake reply from me.",false,label);
     }
   };
 }
@@ -868,7 +868,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),funct
 let lastAiCall=0;
 const chatHistory=[];
 function rememberTurn(role,content){
-  chatHistory.push({role:role,content:String(content).slice(0,600)});
+  chatHistory.push({role:role,text:String(content).slice(0,600)});
   while(chatHistory.length>6) chatHistory.shift();
 }
 const AI_WORKER="https://office-ai.aialfredass.workers.dev/chat";

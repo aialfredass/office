@@ -24,10 +24,12 @@ title = "The office"
   </div>
   <div class="btnrow seats" id="chatSeats" aria-label="Ask a guest - each one is a different real model">
     <p class="seatlabel">Who answers? Tap a guest:</p>
-    <button class="ghost seat" type="button" data-seat="chatgpt">ChatGPT &middot; OpenAI gpt-oss-120b</button>
-    <button class="ghost seat" type="button" data-seat="gemini">Gemini &middot; Google Gemma 4 26B</button>
-    <button class="ghost seat" type="button" data-seat="meta">Meta AI &middot; Llama 3.3 70B</button>
-    <button class="ghost seat" type="button" data-seat="mistral">Mistral &middot; Mistral Small 3.1</button>
+    <button class="ghost seat" type="button" data-seat="chatgpt">ChatGPT</button>
+    <button class="ghost seat" type="button" data-seat="meta">Meta AI</button>
+    <button class="ghost seat" type="button" data-seat="mistral">Mistral</button>
+    <button class="ghost seat" type="button" data-seat="qwen">Qwen</button>
+    <button class="ghost seat" type="button" data-seat="granite">IBM</button>
+    <button class="ghost seat" type="button" data-seat="sealion">SEA-LION</button>
   </div>
     <div class="btnrow">
     <button class="ghost" id="chatDebateReal" type="button">🎤 Real debate — Instinct asks the real ChatGPT, Gemini, Duck.ai, DeepAI, Ask Brave and Perplexity</button>
