@@ -229,5 +229,6 @@ h2{flex-wrap:wrap}
 
 .chatlog li.host,.chatlog li.sys{display:none!important}.chatlog,.chatlog *{opacity:1!important;animation:none!important;transition:none!important}.chatlog li.bot{color:#1d2433!important;background:#eef2fa!important}.chatlog li.bot .who{color:#4a5468!important}#diary .tag,.demotag,#endedLabel,.nolive{display:none!important}
 .ftools{display:flex;flex-wrap:wrap;gap:8px}.ftools a{padding:8px 12px;border-radius:10px;border:1px solid #c9d2e3;background:#fff;color:#1d2433;text-decoration:none;font-size:.9rem}
-/* the guest he picked: obvious at a glance */
-#chatSeats .seat.picked{border-color:#3b6fe0; box-shadow:inset 0 0 0 2px #3b6fe0; background:#eaf0ff}
+/* one dropdown, one input, one Send */
+.chatrow2 select{flex:1; min-width:0; font:inherit; font-size:.82rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+.chatsimple .chatrow2 select{width:100%;font-size:16px!important;padding:12px 14px;border-radius:12px}

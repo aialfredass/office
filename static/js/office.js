@@ -836,59 +836,45 @@ function takeMessage(){
   if(!text){toast("Type a message first.");return null}
   inp.value=""; chatBubble(text,true,"You"); return text;
 }
-/* One guest answers: he taps the guest he wants, and only that guest replies. */
-const SEATS=[
- {id:"chatgpt",name:"ChatGPT"},
- {id:"gemini",name:"Gemini"},
- {id:"meta",name:"Meta AI"},
- {id:"mistral",name:"Mistral"},
- {id:"qwen",name:"Qwen"},
- {id:"granite",name:"IBM"},
- {id:"sealion",name:"SEA-LION"}
-];
+/* Yesterday's shape: one dropdown, one input, Send, one answer - labelled with the model that really answered.
+   Office AI is the default and goes to the seat that answers most reliably. Nothing is answered by a stand-in:
+   if the reply did not come from the seat that was asked for, the bubble says so instead. */
+const CHAT_WHO={
+ office:{label:"Office AI", seat:"meta"},
+ chatgpt:{label:"ChatGPT", seat:"chatgpt"},
+ gemini:{label:"Gemini", seat:"gemini"},
+ qwen:{label:"Qwen", seat:"qwen"},
+ duck:{label:"Duck.ai", seat:""}
+};
 const seatHist={};
 function seatTurns(g){ if(!seatHist[g])seatHist[g]=[]; return seatHist[g]; }
 function pushTurn(g,role,text){ const a=seatTurns(g); a.push({role:role,text:String(text).slice(0,600)}); while(a.length>6)a.shift(); }
-let pickedSeat="chatgpt";
-function markPicked(){
-  Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),function(b){
-    const on=b.getAttribute("data-seat")===pickedSeat;
-    if(on){b.classList.add("picked")}else{b.classList.remove("picked")}
-    b.setAttribute("aria-pressed",on?"true":"false");
-  });
-}
-async function askSeat(seat,text){
-  const thinking=chatBubble("...",false,seat.name);
+async function sendToBox(){
+  const sel=document.getElementById("chatWho");
+  const who=(sel&&sel.value)||"office";
+  const pick=CHAT_WHO[who]||CHAT_WHO.office;
+  const text=takeMessage(); if(!text)return;
+  if(!pick.seat){
+    chatBubble(pick.label+" has no model behind this box, so there is no answer to show. Pick Office AI, ChatGPT, Gemini or Qwen here, or open "+pick.label+" from the AI guests page.",false,pick.label);
+    return;
+  }
+  const thinking=chatBubble("...",false,pick.label);
   thinking.classList.add("thinking");
-  pushTurn(seat.id,"user",text);
+  pushTurn(pick.seat,"user",text);
   try{
-    const ans=await askWorker(seat.id,text,null,seatTurns(seat.id).slice(0,-1));
-    if(ans.guest&&ans.guest!==seat.id) throw new Error("a different guest answered, so it was dropped");
+    const ans=await askWorker(pick.seat,text,null,seatTurns(pick.seat).slice(0,-1));
+    if(ans.guest&&ans.guest!==pick.seat) throw new Error("a different model answered, so it was dropped");
     thinking.remove();
-    pushTurn(seat.id,"assistant",ans.text);
-    chatBubble(ans.text,false,seat.name);
-    addUserEntry(seat.name+" really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
+    pushTurn(pick.seat,"assistant",ans.text);
+    chatBubble(ans.text,false,pick.label+" \u00b7 answered by "+ans.name);
+    addUserEntry(pick.label+" really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
   }catch(e){
     thinking.remove();
     const why=(e&&e.name==="AbortError")?"took too long and was stopped":((e&&e.message)||"did not answer");
-    chatBubble(seat.name+" did not answer this time ("+why+"). No fake reply from me.",false,seat.name);
+    chatBubble(pick.label+" did not answer this time ("+why+"). No fake reply from me.",false,pick.label);
   }
 }
-function askPicked(){
-  const text=takeMessage(); if(!text)return;
-  const seat=SEATS.filter(function(s){return s.id===pickedSeat})[0]||SEATS[0];
-  askSeat(seat,text);
-}
-document.getElementById("chatDebateQuick").addEventListener("click",askPicked);
-Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),function(b){
-  b.addEventListener("click",function(){
-    pickedSeat=b.getAttribute("data-seat");
-    markPicked();
-    const inp=document.getElementById("chatText");
-    if(inp&&inp.value.trim())askPicked(); // a tap with a message ready sends it to that guest
-  });
-});
-markPicked();
+document.getElementById("chatDebateQuick").addEventListener("click",sendToBox);
 /* ---- Debate: Instinct hosts, real replies only ---- */
 /* One free Cloudflare Worker holds the Workers AI binding; the page never sees a key.
    Every reply is labelled with the model that actually produced it and how long it took. */
@@ -911,7 +897,7 @@ async function askWorker(guest,message,onWait,hist){
     if(!r.ok||!j||j.error) throw new Error((j&&j.error)||("http "+r.status));
     if(!j.text||j.text==="(no reply)") throw new Error("no reply");
     lastAiCall=Date.now();
-    return {text:String(j.text).slice(0,900), model:j.model||guest, ms:(typeof j.ms==="number"?j.ms:Date.now()-t0), guest:j.guest||guest};
+    return {text:String(j.text).slice(0,900), model:j.model||guest, name:j.name||j.model||guest, ms:(typeof j.ms==="number"?j.ms:Date.now()-t0), guest:j.guest||guest};
   }catch(e){ clearTimeout(kill); throw e; }
 }
 async function askFreeAi(prompt,onWait,guest){

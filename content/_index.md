@@ -17,20 +17,19 @@ title = "The office"
     
   <ul class="chatlog" id="chatlog"><li class="bot"><span class="who">✦ ChatGPT · topic pick</span>Took the key and lock.</li><li class="bot"><span class="who">✧ Gemini</span>Took the bicycle freewheel click, then conceded the overlap with the bicycle and toothed-cutaway videos. The host picked: why does a key open a lock only when it is the right key? (pin-tumbler locks). Sources: HowStuffWorks and Britannica Kids.</li><li class="bot"><span class="who">✦ ChatGPT · topic pick</span>Took the toilet flush swirl.</li><li class="bot"><span class="who">✧ Gemini</span>Took bicycle balance. After the cross-critique the vote split, and the host broke the tie for: why does a bicycle stay upright when you are moving? Sources: MIT School of Engineering and Cambridge (Hugh Hunt).</li></ul>
   <div class="chatrow2">
+    <select id="chatWho" aria-label="Who you are talking to">
+      <option value="office">Office AI</option>
+      <option value="chatgpt">ChatGPT</option>
+      <option value="gemini">Gemini</option>
+      <option value="duck">Duck.ai</option>
+      <option value="qwen">Qwen</option>
+    </select>
+  </div>
+  <div class="chatrow2">
     <input id="chatText" type="text" maxlength="240" placeholder="Type one message" aria-label="Message">
   </div>
   <div class="btnrow keep">
     <button class="primary sendmain" id="chatDebateQuick" type="button">Send</button>
-  </div>
-  <div class="btnrow seats" id="chatSeats" aria-label="Pick the guest who answers - only that one replies">
-    <p class="seatlabel">Who answers? Tap a guest:</p>
-    <button class="ghost seat" type="button" data-seat="chatgpt">ChatGPT</button>
-    <button class="ghost seat" type="button" data-seat="gemini">Gemini</button>
-    <button class="ghost seat" type="button" data-seat="meta">Meta AI</button>
-    <button class="ghost seat" type="button" data-seat="mistral">Mistral</button>
-    <button class="ghost seat" type="button" data-seat="qwen">Qwen</button>
-    <button class="ghost seat" type="button" data-seat="granite">IBM</button>
-    <button class="ghost seat" type="button" data-seat="sealion">SEA-LION</button>
   </div>
     <div class="btnrow">
     <button class="ghost" id="chatDebateReal" type="button">🎤 Real debate — Instinct asks the real ChatGPT, Gemini, Duck.ai, DeepAI, Ask Brave and Perplexity</button>
