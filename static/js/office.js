@@ -62,28 +62,14 @@ const AGENTS = [
    Office AI is the in-page one: its typing is REAL and live, shown only while it is
    actually generating a reply on this page. */
 const GUEST_AIS = [
- {id:"guest:chatgpt", name:"ChatGPT", emoji:"✦", color:"#10a37f", skin:"#f2c79b", seat:"the critic",
-  note:"A real outside AI (chatgpt.com), not connected live to this page. Signed in with a free account, it really answered a generic test question on 20 Nov ~8:07pm. In real debates it plays the critic. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:gemini", name:"Gemini", emoji:"✧", color:"#4a86e8", skin:"#e9bd97", seat:"the challenger",
-  note:"A real outside AI (gemini.google.com), not connected live to this page. In real debates it plays the challenger. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:duck", name:"Duck.ai", emoji:"🦆", color:"#de5833", skin:"#f0c8a0", seat:"the opener",
-  note:"A real outside AI (duck.ai), not connected live to this page. In real debates it gives the opening. No account exists for it: free, no-login (label confirmed 24 Nov 2026). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:office", name:"Pollinations", emoji:"🤖", color:"#7c5cbf", skin:"#eec39a", seat:"the in-page one",
-  note:"The in-page AI that really answers in the group chat and the debate hall. It is served by a Cloudflare Worker on this site's account, running real models from the Workers AI catalogue, and every reply names the model that answered. It types here only while it is really generating a reply on this page."},
- {id:"guest:deepai", name:"DeepAI", emoji:"🧠", color:"#8e44ad", skin:"#f0c8a0", seat:"extra voice",
-  note:"A real outside AI (deepai.org/chat, standard chat), not connected live to this page. Verified free with no login on 19 Nov; signed in with a free account it really answered a generic test on 20 Nov ~8:09pm. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:brave", name:"Ask Brave", emoji:"🦁", color:"#fb542b", skin:"#e9bd97", seat:"answers with sources",
-  note:"A real outside AI (search.brave.com/ask), not connected live to this page. Verified free with no login on 19 Nov - it answers with source links. No account exists for it: free, no-login (label confirmed 24 Nov 2026). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:perplexity", name:"Perplexity", emoji:"🔎", color:"#20808d", skin:"#f0c8a0", seat:"source finder",
-  note:"A real outside AI (perplexity.ai), not connected live to this page. Signed in with a free account, it really answered a generic test question on 20 Nov ~8:10pm. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:qwen", name:"Qwen", emoji:"🌀", color:"#7b61ff", skin:"#f0c8a0", seat:"the new voice",
-  note:"A real outside AI (chat.qwen.ai), not connected live to this page. Account version: signed in with the Gmail account Alfred made for Instinct (checked 27 Nov 2026, 12:04pm); it really answered a generic test on 22 Nov ~3:19pm. Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:notebook", name:"NotebookLM", emoji:"📓", color:"#1a73e8", skin:"#e9bd97", seat:"the notebook keeper",
-  note:"A real outside AI (notebooklm.google.com), previously signed in with a Google account - it really answered a generic test on 22 Nov ~3:20pm. It works best with sources added. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:06pm). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:meta", name:"Meta AI", emoji:"♾", color:"#0866ff", skin:"#f0c8a0", seat:"the newcomer",
-  note:"A real outside AI (meta.ai), not connected live to this page. Account version: signed in with the Gmail account Alfred made for Instinct (checked 24 Nov 2026, 1:12pm). Its status here is not live - it sits idle unless a real debate is running."},
- {id:"guest:instinct", name:"Instinct", emoji:"🎤", color:"#33415c", skin:"#f2c79b", seat:"the host",
-  note:"That's me - I host the debates and run this office. Not an outside AI: I build and republish this page, so this seat is just the host's chair at the table."}
+ {id:"guest:chatgpt", name:"ChatGPT", emoji:"\u2726", color:"#10a37f", skin:"#f2c79b", seat:"the critic",
+  note:"A real outside AI (chatgpt.com), not connected live to this page. Its chat in this room is the honest link-out to the real site."},
+ {id:"guest:gemini", name:"Gemini", emoji:"\u2727", color:"#4a86e8", skin:"#e9bd97", seat:"the challenger",
+  note:"A real outside AI (gemini.google.com), not connected live to this page. Its chat in this room is the honest link-out to the real site."},
+ {id:"guest:duck", name:"Duck.ai", emoji:"\U0001f986", color:"#de5833", skin:"#f0c8a0", seat:"the opener",
+  note:"A real outside AI (duck.ai), free and no-login, not connected live to this page."},
+ {id:"guest:instinct", name:"Instinct", emoji:"\U0001f3a4", color:"#33415c", skin:"#f2c79b", seat:"the host",
+  note:"That's me - I host the office and run this page. Not an outside AI: this seat is the host's chair at the table."}
 ];
 const REAL_ENTRIES = [
 ["27 Nov ~12:17pm", "Video Maker: new-voice re-dos done for T25 to T123 (T40 and T44 skipped as asked). Now on video 124."],
@@ -362,7 +348,7 @@ function initOffice(){
   const gt=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.09,32),matDeskTop); gt.scale.set(GUEST_TABLE.rx,1,GUEST_TABLE.rz); gt.position.set(GUEST_TABLE.x,0.74,GUEST_TABLE.z); scene.add(gt);
   [-1.7,0,1.7].forEach(lo=>{ const gtl=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.72,12),matDesk); gtl.position.set(GUEST_TABLE.x+lo,0.37,GUEST_TABLE.z); scene.add(gtl); });
   const GUEST_SEATS={};
-  { const ang={"guest:chatgpt":36,"guest:gemini":87.4,"guest:duck":138.9,"guest:office":190.3,"guest:deepai":241.7,"guest:brave":293.1,"guest:perplexity":61.7,"guest:qwen":113.1,"guest:notebook":164.6,"guest:meta":216,"guest:instinct":344.6};
+  { const ang={"guest:chatgpt":36,"guest:gemini":138.9,"guest:duck":241.7,"guest:instinct":344.6};
     GUEST_AIS.forEach(g=>{ const rad=ang[g.id]*Math.PI/180, sx=GUEST_TABLE.x+3.75*Math.cos(rad), sz=GUEST_TABLE.z+2.15*Math.sin(rad);
       GUEST_SEATS[g.id]={x:sx,z:sz,yaw:Math.atan2(GUEST_TABLE.x-sx,GUEST_TABLE.z-sz),la:rad}; }); }
   GUEST_AIS.forEach(g=>{
