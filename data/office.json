@@ -23,16 +23,17 @@
     },
     {
       "name": "🎬 Video Maker",
-      "status": "working",
-      "task": "Re-making unposted videos with the new voice",
-      "line": null
+      "status": "idle",
+      "task": null,
+      "line": "The daily knowledge video - no render running right now",
+      "updated_label": "11 Dec 2026, 7:18pm MYT"
     },
     {
       "name": "🛠️ Web Builder",
-      "status": "idle",
-      "task": null,
-      "line": "Owns this page - now a Hugo site on GitHub Pages",
-      "updated_label": "11 Dec 2026, 7:16pm MYT"
+      "status": "working",
+      "task": "Updating this page's status data (30-minute cycle)",
+      "line": null,
+      "updated_label": "11 Dec 2026, 7:18pm MYT"
     },
     {
       "name": "✍️ Writer / Scripts",
@@ -84,6 +85,10 @@
     }
   ],
   "activity": [
+    {
+      "time": "11 Dec ~7:18pm",
+      "text": "Web Builder: 30-minute status cycle - checked the board against real running work; Video Maker corrected to idle (no render running)."
+    },
     {
       "time": "11 Dec ~7:16pm",
       "text": "Web Builder: this page moved to a Hugo site on GitHub Pages (4 pages, same look). The 30-minute rebuild now runs on GitHub Actions and republishes itself."
