@@ -26,7 +26,6 @@ title = "The office"
     <button class="ghost seat" type="button" data-seat="chatgpt">ChatGPT &middot; OpenAI gpt-oss-120b</button>
     <button class="ghost seat" type="button" data-seat="gemini">Gemini &middot; Google Gemma 4 26B</button>
     <button class="ghost seat" type="button" data-seat="meta">Meta AI &middot; Llama 3.3 70B</button>
-    <button class="ghost seat" type="button" data-seat="qwen">Qwen &middot; Qwen 3.8 27B</button>
     <button class="ghost seat" type="button" data-seat="mistral">Mistral &middot; Mistral Small 3.1</button>
   </div>
     <div class="btnrow">
