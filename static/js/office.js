@@ -836,57 +836,65 @@ function takeMessage(){
   if(!text){toast("Type a message first.");return null}
   inp.value=""; chatBubble(text,true,"You"); return text;
 }
-/* Office AI: the only member that really replies in this thread (free public API, no login) */
-document.getElementById("chatSendAi").addEventListener("click",async()=>{
+/* One real answer: the only member that really replies in this thread, labelled with the model that answered */
+document.getElementById("chatDebateQuick").addEventListener("click",async()=>{
   const text=takeMessage(); if(!text)return;
   const thinking=chatBubble("...",false,"Office AI");
   thinking.classList.add("thinking");
   try{
     const ans=await askFreeAi("You are a friendly helper in a student's AI-office web page group chat. Answer in 1-3 short sentences, simple English. Message: "+text,
-      ms=>{});
+      ms=>{ thinking.innerHTML='<span class="who">Office AI</span>waiting '+Math.ceil(ms/1000)+'s \u2014 the free service allows one reply every 45 seconds'; });
     thinking.remove();
-    chatBubble(ans,false,"Office AI · real reply via pollinations.ai (free, no login, not private)");
-    addUserEntry("Office AI really answered a group-chat message");
+    chatBubble(ans.text,false,"Office AI \u00b7 "+aiLabel(ans));
+    addUserEntry("Office AI really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
   }catch(e){
     thinking.remove();
-    chatBubble("Sorry, the free AI service didn't answer (rate limit or no internet). No fake reply from me.",false,"Office AI · failed honestly");
+    chatBubble("Sorry, the free AI service didn't answer (rate limit or no internet). No fake reply from me.",false,"Office AI \u00b7 failed honestly");
   }
 });
 /* ---- Debate: Instinct hosts, real replies only ---- */
-/* pollinations.ai free tier: 1 reply every 45 seconds per IP (seen live today). The debate paces itself honestly. */
+/* One free proxy, no key: pollinations.ai. Its free tier allows 1 reply every 45 seconds per visitor IP.
+   Every reply is labelled with the model that actually produced it and how long it took. */
 let lastAiCall=0;
+const AI_MODEL="openai-fast";
 async function askFreeAiInner(prompt,onWait){
   for(let attempt=0;attempt<2;attempt++){
     const gap=Math.max(0,47000-(Date.now()-lastAiCall));
     if(gap>0){ if(onWait)onWait(gap); await new Promise(r=>setTimeout(r,gap)); }
-    const ctrl=new AbortController(); const kill=setTimeout(()=>ctrl.abort(),30000);
+    const t0=Date.now();
+    const ctrl=new AbortController(); const kill=setTimeout(()=>ctrl.abort(),40000);
     try{
-      const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt),{signal:ctrl.signal});
+      const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:AI_MODEL,messages:[{role:"user",content:prompt}],max_tokens:400}),signal:ctrl.signal});
       clearTimeout(kill);
-      const t=(await r.text()).trim();
-      if(r.status===402||/every 45 seconds/i.test(t)){
-        const m=t.match(/wait (\d+) seconds/i);
+      const raw=await r.text();
+      let j=null; try{ j=JSON.parse(raw); }catch(e){}
+      if(r.status===402||/every 45 seconds/i.test(raw)){
+        const m=raw.match(/wait (\d+) seconds/i);
         const wait=m?(parseInt(m[1],10)+3)*1000:48000;
         if(onWait)onWait(wait);
         await new Promise(r2=>setTimeout(r2,wait));
         continue;
       }
-      if(!r.ok)throw new Error("http "+r.status);
+      if(!r.ok) throw new Error("http "+r.status);
+      const txt=((j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||raw||"").trim();
+      if(!txt) throw new Error("empty reply");
       lastAiCall=Date.now();
-      return t.slice(0,600);
+      return {text:txt.slice(0,900), model:(j&&j.model)||AI_MODEL, ms:Date.now()-t0};
     }catch(e){
       clearTimeout(kill);
-      if(attempt===1)throw e;
+      if(attempt===1) throw e;
       await new Promise(r2=>setTimeout(r2,6000));
     }
   }
   throw new Error("the free service stayed rate-limited");
 }
 async function askFreeAi(prompt,onWait){
-  if(window.OFFICE)OFFICE.officeAiBusy=true;  // real, live: Office AI is actually generating now
+  if(window.OFFICE)OFFICE.officeAiBusy=true;  // real, live: the office AI is actually generating now
   try{ return await askFreeAiInner(prompt,onWait); }
   finally{ if(window.OFFICE)OFFICE.officeAiBusy=false; }
 }
+function aiLabel(r){ return "answered by "+r.model+" \u00b7 via Pollinations (free, no key) \u00b7 "+(r.ms/1000).toFixed(1)+"s"; }
 /* Workers really consult Office AI (Alfred 7:42pm): only real, live replies; honest 45s pacing; no fake activity */
 let consulting=false;
 async function consultOfficeAi(id){
@@ -918,7 +926,7 @@ function hostNote(text){
   return li;
 }
 /* Quick debate: instant, in-page. Each voice is a REAL reply from the same free service (pollinations.ai) with a different role prompt - honestly labelled. */
-document.getElementById("chatDebateQuick").addEventListener("click",async()=>{
+document.getElementById("chatSendAi").addEventListener("click",async()=>{
   const text=takeMessage(); if(!text)return;
   hostNote("quick debate on your topic. Each voice below is a real reply from the same free AI service (pollinations.ai, no login) playing one seat - they really argue, but it is one service, not separate AIs. Answers arrive slowly on purpose: the free service allows 1 reply every 45 seconds, so each voice waits its real turn. For a debate between the real ChatGPT, Gemini, Duck.ai, DeepAI and Ask Brave, use 🎤 Real debate.");
   const seats=[
@@ -940,7 +948,7 @@ document.getElementById("chatDebateQuick").addEventListener("click",async()=>{
       const ans=await askFreeAi(prompt,ms=>{});
       thinking.remove();
       chatBubble(ans,false,s.who+" · "+s.tag+" · real reply via pollinations.ai (same free service, role prompt)");
-      if(i===0)open=ans; if(i===1)crit=ans;
+      if(i===0)open=ans.text; if(i===1)crit=ans.text;
     }catch(e){
       thinking.remove();
       chatBubble("no reply this time - the free service didn't answer (rate limit or no internet). No fake reply from me.",false,s.who+" · failed honestly");

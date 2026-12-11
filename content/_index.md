@@ -24,17 +24,9 @@ title = "The office"
   </div>
     <div class="btnrow">
     <button class="ghost" id="chatDebateReal" type="button">🎤 Real debate — Instinct asks the real ChatGPT, Gemini, Duck.ai, DeepAI, Ask Brave and Perplexity</button>
-    <button class="ghost" id="chatSendAi" type="button">Pollinations · one quick answer</button>
+    <button class="ghost" id="chatSendAi" type="button">4 voices debate · about 3 minutes on the free tier</button>
     <button class="ghost" id="chatSendWa" type="button">Send to all agents via WhatsApp</button>
-    <button class="ghost" id="chatOpenChatgpt" type="button">✦ ChatGPT</button>
-    <button class="ghost" id="chatOpenGemini" type="button">✧ Gemini</button>
-    <button class="ghost" id="chatOpenDuck" type="button">🦆 Duck.ai</button>
-    <button class="ghost" id="chatOpenDeepai" type="button">🧠 DeepAI</button>
-    <button class="ghost" id="chatOpenBrave" type="button">🦁 Ask Brave</button>
-    <button class="ghost" id="chatOpenPerplexity" type="button">🔎 Perplexity</button>
-    <button class="ghost" id="chatOpenQwen" type="button">🌀 Qwen</button>
-    <button class="ghost" id="chatOpenMeta" type="button">♾ Meta AI</button>
-    <button class="ghost" id="chatOpenNotebook" type="button">📓 NotebookLM</button>
+    <a class="ghost" href="{{ "guests/" | relURL }}" style="text-decoration:none">The outside AIs open on their own sites &rarr; AI guests</a>
   </div>
 </section>
 {{< activity >}}
