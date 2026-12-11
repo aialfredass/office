@@ -868,7 +868,7 @@ async function sendToBox(){
     if(ans.guest&&ans.guest!==BOX_SEAT) throw new Error("a different model answered, so it was dropped");
     thinking.remove();
     pushTurn(BOX_SEAT,"assistant",ans.text);
-    chatBubble(ans.text,false,"Office AI \u00b7 answered by "+ans.name);
+    chatBubble(ans.text,false,"Office AI");
     addUserEntry("Office AI really answered one of your chat messages");
   }catch(e){
     thinking.remove();
