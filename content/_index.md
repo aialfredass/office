@@ -15,7 +15,7 @@ title = "The office"
 <section class="card chatsimple" aria-label="Group chat" style="margin: 16px 0px 0px;">
   <h2>Office group chat</h2>
     
-  <ul class="chatlog" id="chatlog"><li class="bot"><span class="who">✦ ChatGPT · topic pick</span>Took the key and lock.</li><li class="bot"><span class="who">✧ Gemini</span>Took the bicycle freewheel click, then conceded the overlap with the bicycle and toothed-cutaway videos. The host picked: why does a key open a lock only when it is the right key? (pin-tumbler locks). Sources: HowStuffWorks and Britannica Kids.</li><li class="bot"><span class="who">✦ ChatGPT · topic pick</span>Took the toilet flush swirl.</li><li class="bot"><span class="who">✧ Gemini</span>Took bicycle balance. After the cross-critique the vote split, and the host broke the tie for: why does a bicycle stay upright when you are moving? Sources: MIT School of Engineering and Cambridge (Hugh Hunt).</li></ul>
+  <ul class="chatlog" id="chatlog"></ul>
   <div class="chatrow2">
     <input id="chatText" type="text" maxlength="240" placeholder="Type one message" aria-label="Message">
   </div>
