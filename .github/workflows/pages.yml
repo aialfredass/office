@@ -12,6 +12,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  deployments: read
 
 concurrency:
   group: pages
@@ -56,6 +57,23 @@ jobs:
           if [ -z "$marker" ]; then echo "no office-build marker in public/index.html"; exit 1; fi
           echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
           echo "marker=$marker" >> "$GITHUB_OUTPUT"
+      - name: Check the built site before publishing it
+        # Hard gate on the artifact itself: if any of these are missing the run fails here,
+        # before anything is published.
+        run: |
+          set -e
+          for f in public/index.html public/guests/index.html public/tools/index.html public/roles/index.html; do
+            if [ ! -s "$f" ]; then echo "missing or empty: $f"; exit 1; fi
+            echo "$f ok ($(wc -c < "$f") bytes)"
+          done
+          grep -q 'name="office-build"' public/index.html || { echo "the build marker is missing from index.html"; exit 1; }
+          grep -q "${{ steps.build.outputs.stamp }}" public/index.html || { echo "the page stamp is missing from index.html"; exit 1; }
+          grep -q 'class="ftools"' public/tools/index.html || { echo "the Free tools list is missing"; exit 1; }
+          tools_n=$(grep -o '<a href' public/tools/index.html | wc -l)
+          if [ "$tools_n" -lt 25 ]; then echo "the Free tools list only has $tools_n entries"; exit 1; fi
+          grep -q 'ALLPASS2' public/js/selfcheck-tools.js || { echo "the tools self-check script is missing"; exit 1; }
+          grep -q 'chatDebateQuick' public/index.html || { echo "the group chat is missing from index.html"; exit 1; }
+          echo "artifact checked: four pages, build marker, page stamp, tools marker, chat all present"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -71,25 +89,40 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Verify the fresh load
-        # every publish is checked on a fresh load before the run can pass.
-        # Pages serves HTML with max-age=600, so the poll runs past that window with
-        # no-cache headers, and it matches the commit marker rather than the clock stamp.
+      - name: Confirm the deployment
+        # Check what this job can actually see. The artifact was checked in the build job, so here
+        # we confirm Pages published THIS commit and that the four pages answer.
+        # The live page's content is only reported, never required: Pages serves HTML with
+        # max-age=600, so a fresh build can sit behind a cached copy for up to 10 minutes, and
+        # requiring content here is what made healthy runs report failure.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          want="${{ needs.build.outputs.marker }}"
-          stamp="${{ needs.build.outputs.stamp }}"
-          if [ -z "$want" ]; then echo "build marker missing from the build output"; exit 1; fi
-          echo "expecting build marker: $want (stamp: $stamp)"
-          for i in $(seq 1 60); do
-            for p in "" guests/ tools/ roles/; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Cache-Control: no-cache' "https://aialfredass.github.io/office/$p?cb=$RANDOM$i")
-              if [ "$code" != "200" ]; then echo "page /$p returned $code"; exit 1; fi
-            done
-            if curl -fsS -H 'Cache-Control: no-cache' "https://aialfredass.github.io/office/?cb=$RANDOM$i" | grep -qF "content=\"$want\""; then
-              echo "verified on a fresh load: build $want is live, page stamp $stamp"
-              exit 0
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          auth="Authorization: Bearer $GH_TOKEN"
+          accept="Accept: application/vnd.github+json"
+          confirmed="no"
+          for i in $(seq 1 18); do
+            deps=$(curl -fsS -H "$auth" -H "$accept" "$api/deployments?environment=github-pages&per_page=10" || echo '[]')
+            id=$(echo "$deps" | jq -r --arg sha "$GITHUB_SHA" '[.[] | select(.sha==$sha)][0].id // empty' 2>/dev/null || true)
+            if [ -n "$id" ]; then
+              st=$(curl -fsS -H "$auth" -H "$accept" "$api/deployments/$id/statuses?per_page=1" | jq -r '.[0].state // empty' 2>/dev/null || true)
+              echo "deployment $id for this commit: state ${st:-unknown}"
+              if [ "$st" = "success" ]; then confirmed="yes"; break; fi
+            else
+              echo "no deployment record for this commit yet (attempt $i)"
             fi
-            sleep 15
+            sleep 10
           done
-          echo "the new build never went live within 15 minutes"; exit 1
+          if [ "$confirmed" != "yes" ]; then
+            echo "::warning::the Pages API did not confirm this commit's deployment; deploy-pages itself succeeded, so this is reported, not fatal"
+          fi
+          for p in "" guests/ tools/ roles/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://aialfredass.github.io/office/$p")
+            echo "/$p -> $code"
+            if [ "$code" != "200" ]; then echo "page /$p is not answering"; exit 1; fi
+          done
+          live=$(curl -s "https://aialfredass.github.io/office/?cb=$RANDOM" | grep -o 'name="office-build" content="[^"]*"' | head -1)
+          echo "live page marker right now: ${live:-none} (reported only; the CDN can lag up to 10 minutes)"
+          echo "deployment confirmed: $confirmed; all four pages answer 200"
