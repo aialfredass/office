@@ -6,3 +6,6 @@ disableHugoGeneratorInject = true
 
 [markup.goldmark.renderer]
 unsafe = true
+
+[security.funcs]
+getenv = ["GITHUB_SHA", "GITHUB_RUN_NUMBER", "OFFICE_STATUS_SHEET", "OFFICE_STATUS_URL"]
