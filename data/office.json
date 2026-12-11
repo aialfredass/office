@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-11-27T12:10:00+08:00",
-  "as_of_label": "27 Nov 2026, 12:10pm MYT",
-  "updated_by": "office keeper",
+  "as_of": "2026-12-11T19:22:00+08:00",
+  "as_of_label": "11 Dec 2026, 7:22pm MYT",
+  "updated_by": "office keeper (verified against the task list and each task's last activity)",
   "agents": [
     {
       "name": "🔎 Researcher",
@@ -25,15 +25,13 @@
       "name": "🎬 Video Maker",
       "status": "idle",
       "task": null,
-      "line": "The daily knowledge video - no render running right now",
-      "updated_label": "11 Dec 2026, 7:18pm MYT"
+      "line": "The daily knowledge video - no render running right now"
     },
     {
       "name": "🛠️ Web Builder",
       "status": "working",
-      "task": "Updating this page's status data (30-minute cycle)",
-      "line": null,
-      "updated_label": "11 Dec 2026, 7:18pm MYT"
+      "task": "Updating this board from real running work",
+      "line": null
     },
     {
       "name": "✍️ Writer / Scripts",
@@ -85,6 +83,10 @@
     }
   ],
   "activity": [
+    {
+      "time": "11 Dec ~7:22pm",
+      "text": "Web Builder: checked all 13 rows against real running work (task list plus each task's last activity). Nothing was rendering, posting or researching at this minute, so 12 rows read idle; the board is current as of this publish."
+    },
     {
       "time": "11 Dec ~7:18pm",
       "text": "Web Builder: 30-minute status cycle - checked the board against real running work; Video Maker corrected to idle (no render running)."
