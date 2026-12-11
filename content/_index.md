@@ -17,6 +17,14 @@ title = "The office"
     
   <ul class="chatlog" id="chatlog"></ul>
   <div class="chatrow2">
+    <select id="chatWho" aria-label="Who you are talking to">
+      <option value="office">Office AI</option>
+      <option value="chatgpt">ChatGPT</option>
+      <option value="gemini">Gemini</option>
+      <option value="duck">Duck.ai</option>
+    </select>
+  </div>
+  <div class="chatrow2">
     <input id="chatText" type="text" maxlength="240" placeholder="Type one message" aria-label="Message">
   </div>
   <div class="btnrow keep">

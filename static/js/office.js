@@ -836,15 +836,25 @@ function takeMessage(){
   if(!text){toast("Type a message first.");return null}
   inp.value=""; chatBubble(text,true,"You"); return text;
 }
-/* One box: type a message, one answer comes back from the default seat, labelled with the model that
-   really answered. Nothing is answered by a stand-in: if the reply did not come from that seat, the
-   bubble says so instead of showing another model's words. */
+/* Yesterday's chat card: one dropdown, one input, Send.
+   Office AI answers here through the real Worker seat and the bubble says which model really answered.
+   The other three open that real site in a new tab with the message copied. */
 const BOX_SEAT="meta";
 const seatHist={};
 function seatTurns(g){ if(!seatHist[g])seatHist[g]=[]; return seatHist[g]; }
 function pushTurn(g,role,text){ const a=seatTurns(g); a.push({role:role,text:String(text).slice(0,600)}); while(a.length>6)a.shift(); }
 async function sendToBox(){
+  const sel=document.getElementById("chatWho");
+  const who=(sel&&sel.value)||"office";
   const text=takeMessage(); if(!text)return;
+  if(who!=="office"){
+    const g=GUEST[who];
+    if(!g){chatBubble("That guest has no page to open.",false,"");return}
+    const copied=await copyText(text);
+    try{window.open(g.url,"_blank","noopener")}catch(e){}
+    chatBubble((copied?"Your message is copied. ":"Your message could not be copied - copy it yourself. ")+g.name+" is open in a new tab, paste it there.",false,g.name);
+    return;
+  }
   const thinking=chatBubble("...",false,"");
   thinking.classList.add("thinking");
   pushTurn(BOX_SEAT,"user",text);
