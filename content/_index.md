@@ -12,16 +12,16 @@ title = "The office"
 </section>
 <div id="officeStack">
 {{< board >}}
-<section class="card chatsimple" aria-label="Group chat" style="margin: 16px 0px 0px;">
-  <h2>Office group chat</h2>
-    
+<section class="card chatsimple" aria-label="Chat with the office" style="margin: 16px 0px 0px;">
+  <h2>Chat with the office</h2>
+  <p class="note">Honest labels: <b>Office agents</b> reply with a clearly-marked demo auto-reply (not AI) and note it in the activity list. <b>Office AI</b> really answers through this page's own Worker, and the reply says which model answered. <b>ChatGPT / Gemini / Duck.ai</b> open the real guest chat in a new tab with your message copied, ready to paste.</p>
   <ul class="chatlog" id="chatlog"></ul>
   <div class="chatrow2">
     <select id="chatWho" aria-label="Who you are talking to">
-      <option value="office">Office AI</option>
-      <option value="chatgpt">ChatGPT</option>
-      <option value="gemini">Gemini</option>
-      <option value="duck">Duck.ai</option>
+      <option value="office">Office AI (really replies)</option>
+      <option value="chatgpt">ChatGPT (opens the real site)</option>
+      <option value="gemini">Gemini (opens the real site)</option>
+      <option value="duck">Duck.ai (opens the real site)</option>
     </select>
   </div>
   <div class="chatrow2">
@@ -29,12 +29,6 @@ title = "The office"
   </div>
   <div class="btnrow keep">
     <button class="primary sendmain" id="chatDebateQuick" type="button">Send</button>
-  </div>
-    <div class="btnrow">
-    <button class="ghost" id="chatDebateReal" type="button">🎤 Real debate — Instinct asks the real ChatGPT, Gemini, Duck.ai, DeepAI, Ask Brave and Perplexity</button>
-    <button class="ghost" id="chatSendAi" type="button">4 voices debate &middot; same service, four role prompts</button>
-    <button class="ghost" id="chatSendWa" type="button">Send to all agents via WhatsApp</button>
-    <a class="ghost" href="{{ "guests/" | relURL }}" style="text-decoration:none">The outside AIs open on their own sites &rarr; AI guests</a>
   </div>
 </section>
 {{< activity >}}
