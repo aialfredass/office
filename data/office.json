@@ -1,0 +1,120 @@
+{
+  "as_of": "2026-11-27T12:10:00+08:00",
+  "as_of_label": "27 Nov 2026, 12:10pm MYT",
+  "updated_by": "office keeper",
+  "agents": [
+    {
+      "name": "🔎 Researcher",
+      "status": "idle",
+      "task": null,
+      "line": "Finds facts, prices and sources"
+    },
+    {
+      "name": "⏰ Scheduler",
+      "status": "idle",
+      "task": null,
+      "line": "Rolling next-24-hours brief always prepped: rundowns, the 8am and 8pm checks, wake times"
+    },
+    {
+      "name": "📦 Parcel Tracker",
+      "status": "idle",
+      "task": null,
+      "line": "Re-checks active trackings on a cadence"
+    },
+    {
+      "name": "🎬 Video Maker",
+      "status": "working",
+      "task": "Re-making unposted videos with the new voice",
+      "line": null
+    },
+    {
+      "name": "🛠️ Web Builder",
+      "status": "idle",
+      "task": null,
+      "line": "Owns this page - now a Hugo site on GitHub Pages",
+      "updated_label": "11 Dec 2026, 7:16pm MYT"
+    },
+    {
+      "name": "✍️ Writer / Scripts",
+      "status": "idle",
+      "task": null,
+      "line": "Keeps the script backlog one video ahead"
+    },
+    {
+      "name": "📨 Message Relay",
+      "status": "idle",
+      "task": null,
+      "line": "Runs standing generic-topic debate rounds with the no-login guest AIs, honestly labelled"
+    },
+    {
+      "name": "✅ Reviewer",
+      "status": "idle",
+      "task": null,
+      "line": "Standing quality gate: reviews every video, script and page publish against dated public sources"
+    },
+    {
+      "name": "🕵️ Supervisor · Boss",
+      "status": "idle",
+      "task": null,
+      "line": "Status auditor: keeps every shown status matching real running work"
+    },
+    {
+      "name": "🧲 Hiring Manager",
+      "status": "idle",
+      "task": null,
+      "line": "Owns the verified free-tools list"
+    },
+    {
+      "name": "🗓️ Event Updater",
+      "status": "idle",
+      "task": null,
+      "line": "Keeps public event info current"
+    },
+    {
+      "name": "💡 Business Ideas",
+      "status": "idle",
+      "task": null,
+      "line": "Standing brief: one researched business idea per round built only on free tools, with public sources and honest effort estimates"
+    },
+    {
+      "name": "🧾 Accountant",
+      "status": "idle",
+      "task": null,
+      "line": "Tracks your spending and claims"
+    }
+  ],
+  "activity": [
+    {
+      "time": "11 Dec ~7:16pm",
+      "text": "Web Builder: this page moved to a Hugo site on GitHub Pages (4 pages, same look). The 30-minute rebuild now runs on GitHub Actions and republishes itself."
+    },
+    {
+      "time": "11 Dec ~7:16pm",
+      "text": "Web Builder: the task board and this activity list now come from one data file the office keeper updates, so a status change shows up at the next rebuild."
+    },
+    {
+      "time": "27 Nov ~12:17pm",
+      "text": "Video Maker: new-voice re-dos done for T25 to T123 (T40 and T44 skipped as asked). Now on video 124."
+    },
+    {
+      "time": "27 Nov ~12:17pm",
+      "text": "TikTok uploader: T121 to T123 stored after T120 in the new-voice queue, with their captions."
+    },
+    {
+      "time": "27 Nov ~12:10pm",
+      "text": "TikTok: T22, T23 and T24 are posted. T25 posts at 12:30pm today. 58 new-voice videos are queued."
+    },
+    {
+      "time": "27 Nov ~12:07pm",
+      "text": "174 video topics approved for 5 posts a day through 31 Dec. The list was sent to Alfred."
+    },
+    {
+      "time": "27 Nov ~11:51am",
+      "text": "The new video voice was chosen."
+    },
+    {
+      "time": "27 Nov ~11:42am",
+      "text": "Fix for the buzz in the videos started: unposted videos are being re-made with the new voice."
+    }
+  ]
+}

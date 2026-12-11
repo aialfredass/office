@@ -1,0 +1,10 @@
+{{- $d := site.Data.office -}}
+{{- if not $d }}{{ errorf "data/office.json is missing: the activity list has no data to publish" }}{{ end -}}
+<section class="card" aria-label="Activity status" style="margin: 16px 0px 0px;">
+  <h2>Latest job for each agent</h2>
+    <ul class="diary" id="diary">
+{{- range $d.activity }}
+      <li><time>{{ .time }}</time><span class="tag real">real</span><span>{{ .text }}</span></li>
+{{- end }}
+    </ul>
+</section>

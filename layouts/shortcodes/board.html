@@ -1,0 +1,11 @@
+{{- $d := site.Data.office -}}
+{{- if not $d }}{{ errorf "data/office.json is missing: the board has no data to publish" }}{{ end -}}
+<section class="card" aria-label="Task board" style="margin: 16px 0px 0px;">
+  <h2>One job one output</h2>
+    <div id="board">
+{{- range $d.agents }}
+      <div class="boardrow" data-b="1"><span class="who">{{ .name }}</span><span class="task"><span class="statusdot {{ .status }}"></span><span class="statword {{ .status }}">{{ if eq .status "working" }}working now{{ else }}idle{{ end }}</span> · {{ if .task }}<b>{{ .task }}</b>{{ else }}<span class="small">{{ .line }}</span>{{ end }}{{ with .updated_label }} <span class="small">&middot; updated {{ . }}</span>{{ end }}</span></div>
+{{- end }}
+    </div>
+    <div class="asof">Statuses as of {{ $d.as_of_label }}</div>
+</section>
