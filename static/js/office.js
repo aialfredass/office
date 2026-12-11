@@ -836,42 +836,29 @@ function takeMessage(){
   if(!text){toast("Type a message first.");return null}
   inp.value=""; chatBubble(text,true,"You"); return text;
 }
-/* Yesterday's shape: one dropdown, one input, Send, one answer - labelled with the model that really answered.
-   Office AI is the default and goes to the seat that answers most reliably. Nothing is answered by a stand-in:
-   if the reply did not come from the seat that was asked for, the bubble says so instead. */
-const CHAT_WHO={
- office:{label:"Office AI", seat:"meta"},
- chatgpt:{label:"ChatGPT", seat:"chatgpt"},
- gemini:{label:"Gemini", seat:"gemini"},
- qwen:{label:"Qwen", seat:"qwen"},
- duck:{label:"Duck.ai", seat:""}
-};
+/* One box: type a message, one answer comes back from the default seat, labelled with the model that
+   really answered. Nothing is answered by a stand-in: if the reply did not come from that seat, the
+   bubble says so instead of showing another model's words. */
+const BOX_SEAT="meta";
 const seatHist={};
 function seatTurns(g){ if(!seatHist[g])seatHist[g]=[]; return seatHist[g]; }
 function pushTurn(g,role,text){ const a=seatTurns(g); a.push({role:role,text:String(text).slice(0,600)}); while(a.length>6)a.shift(); }
 async function sendToBox(){
-  const sel=document.getElementById("chatWho");
-  const who=(sel&&sel.value)||"office";
-  const pick=CHAT_WHO[who]||CHAT_WHO.office;
   const text=takeMessage(); if(!text)return;
-  if(!pick.seat){
-    chatBubble(pick.label+" has no model behind this box, so there is no answer to show. Pick Office AI, ChatGPT, Gemini or Qwen here, or open "+pick.label+" from the AI guests page.",false,pick.label);
-    return;
-  }
-  const thinking=chatBubble("...",false,pick.label);
+  const thinking=chatBubble("...",false,"");
   thinking.classList.add("thinking");
-  pushTurn(pick.seat,"user",text);
+  pushTurn(BOX_SEAT,"user",text);
   try{
-    const ans=await askWorker(pick.seat,text,null,seatTurns(pick.seat).slice(0,-1));
-    if(ans.guest&&ans.guest!==pick.seat) throw new Error("a different model answered, so it was dropped");
+    const ans=await askWorker(BOX_SEAT,text,null,seatTurns(BOX_SEAT).slice(0,-1));
+    if(ans.guest&&ans.guest!==BOX_SEAT) throw new Error("a different model answered, so it was dropped");
     thinking.remove();
-    pushTurn(pick.seat,"assistant",ans.text);
-    chatBubble(ans.text,false,pick.label+" \u00b7 answered by "+ans.name);
-    addUserEntry(pick.label+" really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
+    pushTurn(BOX_SEAT,"assistant",ans.text);
+    chatBubble(ans.text,false,"answered by "+ans.name);
+    addUserEntry("Office chat really answered a message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
   }catch(e){
     thinking.remove();
     const why=(e&&e.name==="AbortError")?"took too long and was stopped":((e&&e.message)||"did not answer");
-    chatBubble(pick.label+" did not answer this time ("+why+"). No fake reply from me.",false,pick.label);
+    chatBubble("The office chat did not answer this time ("+why+"). No fake reply from me.",false,"");
   }
 }
 document.getElementById("chatDebateQuick").addEventListener("click",sendToBox);
