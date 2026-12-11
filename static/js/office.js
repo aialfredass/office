@@ -822,15 +822,45 @@ function takeMessage(){
   if(!text){toast("Type a message first.");return null}
   inp.value=""; chatBubble(text,true,"You"); return text;
 }
-/* Office group chat: one message box, one Send, one answer from the real Worker.
-   The bubble shows the sender name in small grey above the text and nothing else - no model name. */
-const BOX_SEAT="meta";
+/* Yesterday's chat card, copied from the old page: one dropdown (office agents first, then the four AI
+   choices), one input, Send, one bubble. Office AI answers through the real Worker and the bubble names the
+   model that really answered; the guest choices copy the message and open the real site. */
+const BOX_SEAT="qwen";
 const seatHist={};
 function seatTurns(g){ if(!seatHist[g])seatHist[g]=[]; return seatHist[g]; }
 function pushTurn(g,role,text){ const a=seatTurns(g); a.push({role:role,text:String(text).slice(0,600)}); while(a.length>6)a.shift(); }
+function buildChatTo(){
+  const sel=document.getElementById("chatWho");
+  if(!sel||sel.getAttribute("data-built"))return;
+  const first=sel.options[0]||null;
+  AGENTS.forEach(function(a){
+    const o=document.createElement("option");
+    o.value="agent:"+a.id; o.textContent=a.emoji+" "+a.name;
+    sel.insertBefore(o, first);
+  });
+  sel.value="office";
+  sel.setAttribute("data-built","1");
+}
 async function sendToBox(){
+  const sel=document.getElementById("chatWho");
+  const who=(sel&&sel.value)||"office";
   const text=takeMessage(); if(!text)return;
-  const thinking=chatBubble("...",false,"Office AI");
+  if(who.indexOf("agent:")===0){
+    const a=AGENTS.filter(function(x){return x.id===who.slice(6)})[0];
+    if(!a)return;
+    chatBubble('Got it! I noted "'+text+'" for '+a.name+' in the activity list. This is a demo auto-reply, not an AI answer - the real work is whatever the board shows.',false,a.name+" \u00b7 demo auto-reply, not an AI answer");
+    addUserEntry("You told "+a.name+' in chat: "'+text+'" (demo auto-reply, not an AI answer)');
+    return;
+  }
+  if(who!=="office"){
+    const g=GUEST[who];
+    if(!g){chatBubble("That guest has no page to open.",false,"");return}
+    const copied=await copyText(text);
+    try{window.open(g.url,"_blank","noopener")}catch(e){}
+    chatBubble("Opened "+g.name+"'s real free guest chat in a new tab. "+(copied?"Your message is copied, paste it there.":"Copy your message from above and paste it there."),false,g.name+" \u00b7 link-out: the real "+g.name+" answers on its own site, not here");
+    return;
+  }
+  const thinking=chatBubble("thinking...",false,"Office AI");
   thinking.classList.add("thinking");
   pushTurn(BOX_SEAT,"user",text);
   try{
@@ -838,16 +868,17 @@ async function sendToBox(){
     if(ans.guest&&ans.guest!==BOX_SEAT) throw new Error("a different model answered, so it was dropped");
     thinking.remove();
     pushTurn(BOX_SEAT,"assistant",ans.text);
-    chatBubble(ans.text,false,"Office AI");
+    chatBubble(ans.text,false,"Office AI \u00b7 answered by "+ans.name);
     addUserEntry("Office AI really answered one of your chat messages");
   }catch(e){
     thinking.remove();
     const why=(e&&e.name==="AbortError")?"took too long and was stopped":((e&&e.message)||"did not answer");
-    chatBubble("Office AI did not answer this time ("+why+"). No fake reply from me.",false,"Office AI");
+    chatBubble("Office AI did not answer this time ("+why+"). No fake reply from me. Try the ChatGPT / Gemini / Duck.ai options, they open the real thing.",false,"Office AI");
   }
 }
 document.getElementById("chatDebateQuick").addEventListener("click",sendToBox);
 document.getElementById("chatText").addEventListener("keydown",function(e){ if(e.key==="Enter") sendToBox(); });
+buildChatTo();
 /* ---- Debate: Instinct hosts, real replies only ---- */
 /* One free Cloudflare Worker holds the Workers AI binding; the page never sees a key.
    Every reply is labelled with the model that actually produced it and how long it took. */
