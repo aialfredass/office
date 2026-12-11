@@ -840,11 +840,13 @@ function takeMessage(){
 function askSeat(guest,label){
   return async function(){
     const text=takeMessage(); if(!text)return;
+    rememberTurn("user",text);
     const thinking=chatBubble("...",false,label);
     thinking.classList.add("thinking");
     try{
       const ans=await askFreeAi(text,ms=>{},guest);
       thinking.remove();
+      rememberTurn("assistant",ans.text);
       chatBubble(ans.text,false,label+" \u00b7 "+aiLabel(ans));
       addUserEntry(label+" really answered a group-chat message ("+ans.model+", "+(ans.ms/1000).toFixed(1)+"s)");
     }catch(e){
@@ -864,13 +866,19 @@ Array.prototype.forEach.call(document.querySelectorAll("#chatSeats .seat"),funct
 /* One free Cloudflare Worker holds the Workers AI binding; the page never sees a key.
    Every reply is labelled with the model that actually produced it and how long it took. */
 let lastAiCall=0;
+const chatHistory=[];
+function rememberTurn(role,content){
+  chatHistory.push({role:role,content:String(content).slice(0,600)});
+  while(chatHistory.length>6) chatHistory.shift();
+}
 const AI_WORKER="https://office-ai.aialfredass.workers.dev/chat";
 async function askWorker(guest,message,onWait){
   const t0=Date.now();
+  const history=chatHistory.slice();
   const ctrl=new AbortController(); const kill=setTimeout(()=>ctrl.abort(),90000);
   try{
     const r=await fetch(AI_WORKER,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({guest:guest||"chatgpt",message:String(message).slice(0,900)}),signal:ctrl.signal});
+      body:JSON.stringify({guest:guest||"chatgpt",message:String(message).slice(0,900),history:history}),signal:ctrl.signal});
     clearTimeout(kill);
     const j=await r.json().catch(()=>null);
     if(!r.ok||!j||j.error) throw new Error((j&&j.error)||("http "+r.status));
@@ -884,7 +892,7 @@ async function askFreeAi(prompt,onWait,guest){
   try{ return await askWorker(guest||"chatgpt",prompt,onWait); }
   finally{ if(window.OFFICE)OFFICE.officeAiBusy=false; }
 }
-function aiLabel(r){ return "answered by "+r.model+" \u00b7 via Cloudflare Workers AI \u00b7 "+(r.ms/1000).toFixed(1)+"s"; }
+function aiLabel(r){ return "answered by "+r.model+" \u00b7 "+(r.ms/1000).toFixed(1)+"s"; }
 /* Workers really consult Office AI (Alfred 7:42pm): only real, live replies; honest 45s pacing; no fake activity */
 let consulting=false;
 async function consultOfficeAi(id){

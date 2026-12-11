@@ -214,8 +214,10 @@ h2{flex-wrap:wrap}
 
 
 .chatsimple>*:not(h2):not(.note):not(.chatlog):not(.chatrow2):not(.keep):not(.seats){display:none!important}
-.chatsimple .seats{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chatsimple .seats .seat{flex:1 1 46%;font-size:.78rem}
+.chatsimple .seats{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chatsimple .seats .seatlabel{flex:1 1 100%;font-size:.82rem;font-weight:700;color:#3a4356;margin:0 0 2px}
+.chatsimple .seats .seat{flex:1 1 46%;min-width:132px;font-size:.84rem;padding:13px 10px;line-height:1.25;text-align:left}
+@media (max-width:520px){.chatsimple .seats .seat{flex:1 1 100%;font-size:.9rem;padding:14px 12px}}
 .chatsimple .chatlog{max-height:340px;overflow:auto}
 .chatsimple .note{font-size:.78rem;color:#5b6475;margin:0 0 8px}
 .chatsimple .chatrow2 input{width:100%;font-size:16px!important;touch-action:manipulation;-webkit-user-select:text;user-select:text;padding:12px 14px;border-radius:12px}

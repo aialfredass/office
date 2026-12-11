@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{{ if .IsHome }}Alfred's AI Office 3D{{ else }}{{ .Title }} &mdash; Alfred's AI Office 3D{{ end }}</title>
-<link rel="stylesheet" href="{{ "css/office.css" | relURL }}">
-<link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
+<link rel="stylesheet" href="{{ "css/office.css" | relURL }}?v={{ now.Unix }}">
+<link rel="stylesheet" href="{{ "css/site.css" | relURL }}?v={{ now.Unix }}">
 <meta name="office-build" content="{{ with os.Getenv "GITHUB_SHA" }}{{ . }}{{ else }}local-{{ now.Unix }}{{ end }}">
 </head>
 <body>
