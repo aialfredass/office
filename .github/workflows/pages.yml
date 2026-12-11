@@ -3,6 +3,9 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # every 30 minutes: rebuild so "last updated" is never older than half an hour, then redeploy
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,6 +24,8 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      stamp: ${{ steps.build.outputs.stamp }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +37,12 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Build
-        run: hugo --gc
+        id: build
+        run: |
+          hugo --gc
+          stamp=$(grep -o '[0-9]\{1,2\} [A-Z][a-z]\{2\} 20[0-9][0-9], [0-9]\{1,2\}:[0-9][0-9][ap]m MYT' public/index.html | head -1)
+          echo "build stamp: $stamp"
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -48,3 +58,21 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the fresh load
+        # every publish is checked on a fresh, cache-busted load before the run can pass
+        run: |
+          set -e
+          want="${{ needs.build.outputs.stamp }}"
+          echo "expecting stamp: $want"
+          for i in $(seq 1 24); do
+            for p in "" guests/ tools/ roles/; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://aialfredass.github.io/office/$p?cb=$RANDOM$i")
+              if [ "$code" != "200" ]; then echo "page /$p returned $code"; exit 1; fi
+            done
+            if curl -fsS "https://aialfredass.github.io/office/?cb=$RANDOM$i" | grep -qF "$want"; then
+              echo "verified on a fresh load: $want"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "the new stamp never went live"; exit 1
