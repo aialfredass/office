@@ -14,8 +14,21 @@
   <span class="spacer"></span>
 </header>
 {{ partial "nav.html" . }}
-{{- $stamp := (now.UTC.Add (time.ParseDuration "8h")).Format "2 Jan 2006, 3:04pm" -}}
-<div class="updated">Last updated <b id="lastUpdated">{{ $stamp }} MYT</b> (<span id="snapAge">just now</span>)</div>
+{{- /* Freshness line: the time the status DATA was written (the sheet's own as_of), its true age, and a
+       plain "may be out of date" flag once it is older than the 90-minute limit. Rendered at build time, so
+       it is honest even when no script runs. office.js keeps it current from the data actually on the page. */ -}}
+{{- $mins := 0 -}}
+{{- $label := "" -}}
+{{- $asof := "" -}}
+{{- with site.Data.office -}}
+  {{- $label = .as_of_label -}}
+  {{- $asof = .as_of -}}
+  {{- $mins = int (now.Sub (time.AsTime .as_of)).Minutes -}}
+  {{- if lt $mins 0 }}{{ $mins = 0 }}{{ end -}}
+{{- end -}}
+{{- $age := printf "%d min ago" $mins -}}
+{{- if lt $mins 1 }}{{ $age = "under a minute ago" }}{{ else if ge $mins 60 }}{{ $age = printf "%dh %02dm ago" (div $mins 60) (mod $mins 60) }}{{ end -}}
+<div class="updated" data-as-of="{{ $asof }}">Last updated <b id="lastUpdated">{{ $label }}</b> (<span id="snapAge">{{ $age }}</span>)<span id="staleFlag" class="stale"{{ if lt $mins 90 }} hidden{{ end }}>may be out of date</span></div>
 {{ block "main" . }}{{ end }}
 {{ block "scripts" . }}{{ end }}
 </body>

@@ -232,3 +232,7 @@ h2{flex-wrap:wrap}
 /* one dropdown, one input, one Send */
 .chatrow2 select{flex:1; min-width:0; font:inherit; font-size:.82rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
 .chatsimple .chatrow2 select{width:100%;font-size:16px!important;padding:12px 14px;border-radius:12px}
+
+/* freshness: the "may be out of date" flag on the Last updated line (shown when the status data is over 90 minutes old) */
+.updated .stale{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:#8a1f11; color:#fff; font-size:.66rem; font-weight:700; letter-spacing:.02em; vertical-align:1px}
+.updated .stale[hidden]{display:none}

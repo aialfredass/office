@@ -115,12 +115,24 @@ function renderBoard(){
 /* renderBoard() not called: the board ships as static HTML on the page */
 
 /* ---- honest liveness (Alfred 8:21-8:22pm): ages tick in the browser; the page checks for a fresher snapshot every minute, same-origin, free, no key ---- */
-const SNAPSHOT_TS=(window.__SNAPSHOT_TS||1796985780000); // assembly replaces the 0 with the publish epoch (ms)
+const SNAPSHOT_TS=(window.__SNAPSHOT_TS||1796985780000); // publish epoch (ms); used for "snapshot published" only
 function ageText(ms){ const s=Math.max(0,Math.floor(ms/1000)); if(s<60)return s+"s"; const m=Math.floor(s/60); if(m<60)return m+"m"; return Math.floor(m/60)+"h "+(m%60)+"m"; }
-setInterval(()=>{
-  const el=document.getElementById("snapAge"); if(el) el.textContent=ageText(Date.now()-SNAPSHOT_TS)+" ago";
+/* The header must say how old the STATUS DATA is, not how old the build is: it reads the board's own
+   data-as-of (the sheet's timestamp, which office-live.js refreshes in the browser), so an old page reads
+   old instead of "just now", and past 90 minutes it says so. */
+function boardSection(){ return document.querySelector('section[aria-label="Task board"]'); }
+function dataAsOf(){ const s=boardSection(); return s?(s.getAttribute("data-as-of")||""):""; }
+function ageWords(iso){ const mins=(Date.now()-Date.parse(iso))/60000; if(isNaN(mins))return ""; const m=Math.max(0,Math.floor(mins)); if(m<1)return "just now"; if(m<60)return m+" min ago"; return Math.floor(m/60)+"h "+(m%60)+"m ago"; }
+function refreshFreshness(){
+  const sec=boardSection(), iso=dataAsOf();
+  const label=sec?(sec.getAttribute("data-as-of-label")||""):"";
+  const b=document.getElementById("lastUpdated"); if(b&&label) b.textContent=label;
+  const el=document.getElementById("snapAge"); if(el&&iso){ const t=ageWords(iso); if(t) el.textContent=t; }
+  const flag=document.getElementById("staleFlag");
+  if(flag&&iso) flag.hidden=((Date.now()-Date.parse(iso))/60000)<=90;
   document.querySelectorAll(".rowage").forEach(e=>{ e.textContent="snapshot published "+ageText(Date.now()-SNAPSHOT_TS)+" ago"; });
-},15000);
+}
+refreshFreshness(); setInterval(refreshFreshness,15000);
 if(location.protocol.indexOf("http")===0) setInterval(async()=>{
   try{
     const t=await (await fetch(location.pathname,{cache:"no-store"})).text();
@@ -941,7 +953,7 @@ function hostNote(text){
   return li;
 }
 /* Quick debate: each voice is a REAL reply from a different real model behind the Worker - honestly labelled. */
-document.getElementById("chatSendAi").addEventListener("click",async()=>{
+const sendAiBtn=document.getElementById("chatSendAi"); if(sendAiBtn) sendAiBtn.addEventListener("click",async()=>{
   const text=takeMessage(); if(!text)return;
   hostNote("quick debate on your topic. Each voice below is a real reply from a different real model behind the office Worker (Qwen, Meta Llama, Mistral), playing one seat - they really argue, and every bubble names the model that answered. For a debate run by Instinct against the outside AIs, use 🎤 Real debate.");
   const seats=[
@@ -974,7 +986,7 @@ document.getElementById("chatSendAi").addEventListener("click",async()=>{
   addUserEntry("The office held a real quick debate on your topic (4 in-page voices via the free AI service)");
 });
 /* Real debate: Instinct really asks the outside AIs and republishes with their real answers */
-document.getElementById("chatDebateReal").addEventListener("click",()=>{
+const debateRealBtn=document.getElementById("chatDebateReal"); if(debateRealBtn) debateRealBtn.addEventListener("click",()=>{
   const text=takeMessage(); if(!text)return;
   addUserEntry('You asked Instinct to host a real debate on: "'+text+'"');
   sysNote("Opening WhatsApp - this really asks Instinct (the host) to put your topic to the real Duck.ai, ChatGPT and Gemini, feed their answers to each other so they genuinely argue, and paste the real replies here at the next page update, each labelled with who said it, where and when. Slower, but those are the real separate AIs.");
@@ -995,7 +1007,7 @@ const DEBATE_LOG=[
 ];
 /* the latest debate rounds ship as static HTML in the chat log */
 /* All role agents at once: really reaches Instinct on WhatsApp */
-document.getElementById("chatSendWa").addEventListener("click",()=>{
+const sendWaBtn=document.getElementById("chatSendWa"); if(sendWaBtn) sendWaBtn.addEventListener("click",()=>{
   const text=takeMessage(); if(!text)return;
   addUserEntry('You sent the group a message toward Instinct via WhatsApp: "'+text+'"');
   sysNote("Opening WhatsApp — this really sends your message to Instinct (tagged for the whole office). The role agents' answers come back on WhatsApp or in the next page update, not in this thread.");
@@ -1010,7 +1022,7 @@ Object.values(GUEST).forEach(g=>{
     sysNote("Opened "+g.name+"'s real free guest chat in a new tab. "+(copied?"Your message is copied — paste it there. ":"Copy your message from above and paste it there. ")+g.name+" is not connected to this page, so its reply stays on its own site and can't appear here.");
   });
 });
-document.getElementById("chatText").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("chatDebateQuick").click()});
+const chatTextBox=document.getElementById("chatText"); if(chatTextBox) chatTextBox.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("chatDebateQuick").click()});
 // removed at Alfred's request 8:42pm - the chips above carry the honest labels
 
 /* ---------------- Activity Status (real only) ---------------- */
