@@ -1015,7 +1015,8 @@ const sendWaBtn=document.getElementById("chatSendWa"); if(sendWaBtn) sendWaBtn.a
 });
 /* Outside AIs: open their real guest chats; replies stay on their own sites */
 Object.values(GUEST).forEach(g=>{
-  document.getElementById(g.btn).addEventListener("click",async()=>{
+  const gbtn=document.getElementById(g.btn); if(!gbtn) return; /* this guest's button is not on the page any more */
+  gbtn.addEventListener("click",async()=>{
     const text=takeMessage(); if(!text)return;
     const copied=await copyText(text);
     window.open(g.url,"_blank","noopener");
