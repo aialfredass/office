@@ -3,6 +3,9 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: [main]
+  # a new status comment from the office keeper rebuilds and redeploys straight away
+  issue_comment:
+    types: [created]
   schedule:
     # every 30 minutes: rebuild so "last updated" is never older than half an hour, then redeploy
     - cron: '*/30 * * * *'
@@ -10,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
   pages: write
   id-token: write
   deployments: read
@@ -38,12 +42,14 @@ jobs:
           hugo-version: '0.140.2'
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Pull the published status file (falls back to the committed data)
-        # A failed, unusable or older fetch leaves data/office.json exactly as committed.
+      - name: Pull the office status feed (falls back to the committed data)
+        # The newest status comment the office keeper posted on issue 1 wins. A failed, unusable
+        # or older feed leaves data/office.json exactly as committed. No Google account involved.
         env:
+          OFFICE_STATUS_ISSUE: '1'
+          OFFICE_STATUS_REPO: ${{ github.repository }}
           OFFICE_STATUS_URL: ${{ vars.OFFICE_STATUS_URL }}
-          # published status sheet (link-viewable): Board, Activity, Meta tabs
-          OFFICE_STATUS_SHEET: 1aQmGbX1jXsOZDJBuWgviBg_Hst9APXV-sMyiAe-OnVQ
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/office_data.py
       - name: Build
         id: build
@@ -73,6 +79,7 @@ jobs:
           if [ "$tools_n" -lt 25 ]; then echo "the Free tools list only has $tools_n entries"; exit 1; fi
           grep -q 'ALLPASS2' public/js/selfcheck-tools.js || { echo "the tools self-check script is missing"; exit 1; }
           grep -q 'chatDebateQuick' public/index.html || { echo "the group chat is missing from index.html"; exit 1; }
+          python3 -c "import json;d=json.load(open('public/status.json'));assert len(d['agents'])>=13 and d['as_of'] and d['as_of_label'],'status.json is not usable';print('status.json ok: as of',d['as_of_label'],len(d['agents']),'agents')"
           echo "artifact checked: four pages, build marker, page stamp, tools marker, chat all present"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
