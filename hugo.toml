@@ -4,8 +4,17 @@ title = "Alfred's AI Office 3D"
 disableKinds = ["taxonomy", "term", "sitemap", "rss"]
 disableHugoGeneratorInject = true
 
+# The status file the page reads in the browser: /status.json, built from data/office.json
+[outputs]
+home = ["html", "json"]
+
+[outputFormats.json]
+baseName = "status"
+isPlainText = true
+mediaType = "application/json"
+
 [markup.goldmark.renderer]
 unsafe = true
 
 [security.funcs]
-getenv = ["GITHUB_SHA", "GITHUB_RUN_NUMBER", "OFFICE_STATUS_SHEET", "OFFICE_STATUS_URL"]
+getenv = ["GITHUB_SHA", "GITHUB_RUN_NUMBER", "OFFICE_STATUS_ISSUE", "OFFICE_STATUS_URL"]
