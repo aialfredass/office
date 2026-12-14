@@ -1,2 +1,0 @@
-{{- /* The status file the page reads in the browser: /status.json, straight from data/office.json */ -}}
-{{- site.Data.office | jsonify -}}
