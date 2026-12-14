@@ -1,41 +1,21 @@
-/* Live board: reads the published status sheet in the browser at load time, so the board is
-   current whenever someone opens the page. The server-rendered board stays as the fallback:
-   if the fetch fails, returns junk, or the sheet is older than what is already on the page,
-   nothing is replaced. The age line always shows the age of whatever is displayed. */
+/* Live board: reads the status file the site itself publishes (status.json, built from
+   data/office.json at every publish), so an open page picks up the next publish without a
+   reload. The server-rendered board stays as the fallback: if the fetch fails, returns junk,
+   or the file is older than what is already on the page, nothing is replaced. The age line
+   always shows the age of whatever is displayed. No Google account is involved. */
 (function(){
   'use strict';
-  var SHEET='1aQmGbX1jXsOZDJBuWgviBg_Hst9APXV-sMyiAe-OnVQ';
+  var SRC='status.json';
   var STALE_MIN=90;
 
-  function csvUrl(tab,id){
-    return 'https://docs.google.com/spreadsheets/d/'+(id||SHEET)+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(tab)+'&_='+Date.now();
-  }
-  function parseCsv(text){
-    var rows=[],row=[],cur='',q=false,i=0,c;
-    for(;i<text.length;i++){
-      c=text[i];
-      if(q){
-        if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
-        else cur+=c;
-      }else if(c==='"'){ q=true; }
-      else if(c===','){ row.push(cur); cur=''; }
-      else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
-      else if(c!=='\r'){ cur+=c; }
-    }
-    if(cur!==''||row.length){ row.push(cur); rows.push(row); }
-    return rows;
-  }
-  function cells(rows,tab){
-    return (rows||[]).filter(function(r){ return r && r.length && String(r[0]||'').trim()!==''; });
-  }
-  function parseSheet(board,activity,meta){
+  function parse(d){
     var errs=[];
-    var m={};
-    cells(meta).forEach(function(r){ if(r[0]) m[String(r[0]).trim()]=String(r[1]||'').trim(); });
-    if(!m.as_of||!m.as_of_label) errs.push('meta missing as_of');
-    var agents=cells(board).slice(1).map(function(r){
-      return {name:String(r[0]||'').trim(), status:String(r[1]||'').trim().toLowerCase(),
-              task:String(r[2]||'').trim()||null, line:String(r[3]||'').trim()||null};
+    if(!d||typeof d!=='object'){ return {ok:false,errs:['not an object'],agents:[],activity:[],as_of:'',as_of_label:''}; }
+    if(!d.as_of||!d.as_of_label) errs.push('missing as_of');
+    var agents=(Array.isArray(d.agents)?d.agents:[]).map(function(a){
+      a=a||{};
+      return {name:String(a.name||'').trim(), status:String(a.status||'').trim().toLowerCase(),
+              task:String(a.task||'').trim()||null, line:String(a.line||'').trim()||null};
     });
     if(agents.length<13) errs.push('only '+agents.length+' agents');
     agents.forEach(function(a){
@@ -44,12 +24,13 @@
       if(a.status==='working'&&!a.task) errs.push(a.name+' working with no task');
       if(a.status==='idle'&&!a.line) errs.push(a.name+' idle with no line');
     });
-    var acts=cells(activity).slice(1).map(function(r){
-      return {time:String(r[0]||'').trim(), text:String(r[1]||'').trim()};
+    var acts=(Array.isArray(d.activity)?d.activity:[]).map(function(e){
+      e=e||{};
+      return {time:String(e.time||'').trim(), text:String(e.text||'').trim()};
     }).filter(function(e){ return e.time&&e.text; });
     if(!acts.length) errs.push('no activity entries');
-    if(m.as_of && isNaN(Date.parse(m.as_of))) errs.push('as_of is not a date');
-    return {ok:!errs.length, errs:errs, agents:agents, activity:acts, as_of:m.as_of||'', as_of_label:m.as_of_label||''};
+    if(d.as_of && isNaN(Date.parse(d.as_of))) errs.push('as_of is not a date');
+    return {ok:!errs.length, errs:errs, agents:agents, activity:acts, as_of:d.as_of||'', as_of_label:d.as_of_label||''};
   }
   function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
   function render(data){
@@ -87,17 +68,13 @@
       el.textContent='Statuses as of '+label;
     }else if(el){ el.remove(); }
   }
-  function load(id){
-    return Promise.all([fetch(csvUrl('Board',id),{cache:'no-store'}),
-                        fetch(csvUrl('Activity',id),{cache:'no-store'}),
-                        fetch(csvUrl('Meta',id),{cache:'no-store'})])
-      .then(function(rs){
-        return Promise.all(rs.map(function(r){
-          if(!r.ok) throw new Error('http '+r.status);
-          return r.text();
-        }));
+  function load(){
+    return fetch(SRC+'?_='+Date.now(),{cache:'no-store'})
+      .then(function(r){
+        if(!r.ok) throw new Error('http '+r.status);
+        return r.json();
       })
-      .then(function(t){ return parseSheet(parseCsv(t[0]),parseCsv(t[1]),parseCsv(t[2])); })
+      .then(parse)
       .catch(function(e){ return {ok:false,errs:[String(e)],agents:[],activity:[],as_of:'',as_of_label:''}; });
   }
   function currentAsOf(){
