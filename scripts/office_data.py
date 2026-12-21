@@ -59,21 +59,54 @@ def validate(d):
     return errs
 
 
-def read_issue(number):
-    """The newest status comment on the feed issue: a marker line, then the office JSON."""
+def _fetch_json(url, token):
+    """GET one page; return (decoded JSON, the Link header or '')."""
     req = urllib.request.Request(
-        COMMENTS_API % (REPO, number),
-        headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'office-status-build'})
-    token = os.environ.get('GITHUB_TOKEN', '').strip()
+        url, headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'office-status-build'})
     if token:
         req.add_header('Authorization', 'Bearer ' + token)
     with urllib.request.urlopen(req, timeout=20) as r:
-        comments = json.loads(r.read().decode('utf-8', 'replace'))
-    for c in comments:
-        body = (c.get('body') or '').strip()
-        if body.startswith(MARKER):
-            return json.loads(body[len(MARKER):].strip())
-    raise ValueError('no comment on issue %s carries %s' % (number, MARKER))
+        return json.loads(r.read().decode('utf-8', 'replace')), (r.headers.get('Link') or '')
+
+
+def _next_page(link):
+    """The rel="next" URL from a GitHub Link header, or None on the last page."""
+    for part in (link or '').split(','):
+        if 'rel="next"' in part:
+            a, b = part.find('<'), part.find('>')
+            if 0 <= a < b:
+                return part[a + 1:b]
+    return None
+
+
+def read_issue(number):
+    """The newest status comment on the feed issue: a marker line, then the office JSON.
+
+    The issue-comments endpoint returns the OLDEST comments first and ignores sort/direction,
+    so a feed issue with more than one page of comments would hide every new status on page one.
+    Page through with the Link header instead, keep every marked comment, and take the greatest
+    created_at (ties broken by comment id)."""
+    token = os.environ.get('GITHUB_TOKEN', '').strip()
+    url = COMMENTS_API % (REPO, number)
+    best_key, best_body, pages, seen = None, None, 0, 0
+    while url and pages < 100:
+        page, link = _fetch_json(url, token)
+        if not isinstance(page, list):
+            raise ValueError('unexpected comments payload on issue %s' % number)
+        for c in page:
+            body = (c.get('body') or '').strip()
+            if body.startswith(MARKER):
+                key = (c.get('created_at') or '', c.get('id') or 0)
+                if best_key is None or key > best_key:
+                    best_key, best_body = key, body[len(MARKER):].strip()
+        seen += len(page)
+        pages += 1
+        url = _next_page(link)
+        if not page:
+            break
+    if best_body is None:
+        raise ValueError('no comment on issue %s carries %s' % (number, MARKER))
+    return json.loads(best_body)
 
 
 def as_of(d):
