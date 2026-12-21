@@ -80,6 +80,21 @@ jobs:
           grep -q 'ALLPASS2' public/js/selfcheck-tools.js || { echo "the tools self-check script is missing"; exit 1; }
           grep -q 'chatDebateQuick' public/index.html || { echo "the group chat is missing from index.html"; exit 1; }
           python3 -c "import json;d=json.load(open('public/status.json'));assert len(d['agents'])>=13 and d['as_of'] and d['as_of_label'],'status.json is not usable';print('status.json ok: as of',d['as_of_label'],len(d['agents']),'agents')"
+          # Hard freshness gate: a build may only publish a board whose own as_of is recent.
+          # Without this, a failed feed silently republished an eleven-day-old snapshot.
+          python3 - <<'PY'
+          import json, datetime, sys
+          d = json.load(open('public/status.json'))
+          asof = datetime.datetime.fromisoformat(d['as_of'])
+          if asof.tzinfo is None:
+              asof = asof.replace(tzinfo=datetime.timezone.utc)
+          age = (datetime.datetime.now(datetime.timezone.utc) - asof).total_seconds() / 60.0
+          print('status.json as of %s: %.1f minutes old, %d agents, %d activity rows'
+                % (d['as_of_label'], age, len(d['agents']), len(d.get('activity') or [])))
+          if age > 45:
+              print('::error::the board is %.0f minutes old (limit 45); refusing to publish a stale board' % age)
+              sys.exit(1)
+          PY
           echo "artifact checked: four pages, build marker, page stamp, tools marker, chat all present"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
