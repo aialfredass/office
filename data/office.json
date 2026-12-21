@@ -1,127 +1,135 @@
 {
-  "as_of": "2026-12-11T19:22:00+08:00",
-  "as_of_label": "11 Dec 2026, 7:22pm MYT",
-  "updated_by": "office keeper (verified against the task list and each task's last activity)",
-  "agents": [
-    {
-      "name": "🔎 Researcher",
-      "status": "idle",
-      "task": null,
-      "line": "Finds facts, prices and sources"
-    },
-    {
-      "name": "⏰ Scheduler",
-      "status": "idle",
-      "task": null,
-      "line": "Rolling next-24-hours brief always prepped: rundowns, the 8am and 8pm checks, wake times"
-    },
-    {
-      "name": "📦 Parcel Tracker",
-      "status": "idle",
-      "task": null,
-      "line": "Re-checks active trackings on a cadence"
-    },
-    {
-      "name": "🎬 Video Maker",
-      "status": "idle",
-      "task": null,
-      "line": "The daily knowledge video - no render running right now"
-    },
-    {
-      "name": "🛠️ Web Builder",
-      "status": "working",
-      "task": "Updating this board from real running work",
-      "line": null
-    },
-    {
-      "name": "✍️ Writer / Scripts",
-      "status": "idle",
-      "task": null,
-      "line": "Keeps the script backlog one video ahead"
-    },
-    {
-      "name": "📨 Message Relay",
-      "status": "idle",
-      "task": null,
-      "line": "Runs standing generic-topic debate rounds with the no-login guest AIs, honestly labelled"
-    },
-    {
-      "name": "✅ Reviewer",
-      "status": "idle",
-      "task": null,
-      "line": "Standing quality gate: reviews every video, script and page publish against dated public sources"
-    },
-    {
-      "name": "🕵️ Supervisor · Boss",
-      "status": "idle",
-      "task": null,
-      "line": "Status auditor: keeps every shown status matching real running work"
-    },
-    {
-      "name": "🧲 Hiring Manager",
-      "status": "idle",
-      "task": null,
-      "line": "Owns the verified free-tools list"
-    },
-    {
-      "name": "🗓️ Event Updater",
-      "status": "idle",
-      "task": null,
-      "line": "Keeps public event info current"
-    },
-    {
-      "name": "💡 Business Ideas",
-      "status": "idle",
-      "task": null,
-      "line": "Standing brief: one researched business idea per round built only on free tools, with public sources and honest effort estimates"
-    },
-    {
-      "name": "🧾 Accountant",
-      "status": "idle",
-      "task": null,
-      "line": "Tracks your spending and claims"
-    }
-  ],
   "activity": [
     {
-      "time": "11 Dec ~7:22pm",
-      "text": "Web Builder: checked all 13 rows against real running work (task list plus each task's last activity). Nothing was rendering, posting or researching at this minute, so 12 rows read idle; the board is current as of this publish."
+      "text": "Web Builder completed a site update.",
+      "time": "21 Dec ~7:34pm"
     },
     {
-      "time": "11 Dec ~7:18pm",
-      "text": "Web Builder: 30-minute status cycle - checked the board against real running work; Video Maker corrected to idle (no render running)."
+      "text": "Web Builder continued a site update.",
+      "time": "21 Dec ~7:29pm"
     },
     {
-      "time": "11 Dec ~7:16pm",
-      "text": "Web Builder: this page moved to a Hugo site on GitHub Pages (4 pages, same look). The 30-minute rebuild now runs on GitHub Actions and republishes itself."
+      "text": "Web Builder continued a site update.",
+      "time": "21 Dec ~6:59pm"
     },
     {
-      "time": "11 Dec ~7:16pm",
-      "text": "Web Builder: the task board and this activity list now come from one data file the office keeper updates, so a status change shows up at the next rebuild."
+      "text": "Web Builder continued a site update.",
+      "time": "21 Dec ~6:29pm"
     },
     {
-      "time": "27 Nov ~12:17pm",
-      "text": "Video Maker: new-voice re-dos done for T25 to T123 (T40 and T44 skipped as asked). Now on video 124."
+      "text": "Web Builder continued a site update.",
+      "time": "21 Dec ~5:59pm"
     },
     {
-      "time": "27 Nov ~12:17pm",
-      "text": "TikTok uploader: T121 to T123 stored after T120 in the new-voice queue, with their captions."
+      "text": "Web Builder continued a site update.",
+      "time": "21 Dec ~5:43pm"
     },
     {
-      "time": "27 Nov ~12:10pm",
-      "text": "TikTok: T22, T23 and T24 are posted. T25 posts at 12:30pm today. 58 new-voice videos are queued."
+      "text": "Web Builder continued a site update.",
+      "time": "21 Dec ~5:00pm"
     },
     {
-      "time": "27 Nov ~12:07pm",
-      "text": "174 video topics approved for 5 posts a day through 31 Dec. The list was sent to Alfred."
+      "text": "Web Builder began a new site update.",
+      "time": "21 Dec ~4:30pm"
     },
     {
-      "time": "27 Nov ~11:51am",
-      "text": "The new video voice was chosen."
+      "text": "Web Builder checked a site build.",
+      "time": "21 Dec ~3:59pm"
     },
     {
-      "time": "27 Nov ~11:42am",
-      "text": "Fix for the buzz in the videos started: unposted videos are being re-made with the new voice."
+      "text": "Web Builder continued the site rollout.",
+      "time": "21 Dec ~3:15pm"
+    },
+    {
+      "text": "Web Builder continued work on a site update.",
+      "time": "21 Dec ~3:03pm"
+    },
+    {
+      "text": "Web Builder adjusted the Pages workflow so in-progress publishes are not cancelled.",
+      "time": "20 Dec ~9:32am"
     }
-  ]
+  ],
+  "agents": [
+    {
+      "line": "Finds facts and prices with sources",
+      "name": "🔎 Researcher",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Prepares next-day rundowns and reminder timing",
+      "name": "⏰ Scheduler",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Checks active parcel tracking on schedule",
+      "name": "📦 Parcel Tracker",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Daily media production; no render running now",
+      "name": "🎬 Video Maker",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Maintains this page",
+      "name": "🛠️ Web Builder",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Keeps the script backlog one video ahead",
+      "name": "✍️ Writer / Scripts",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Runs labeled generic-topic discussions with guest AIs",
+      "name": "📨 Message Relay",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Checks video, script and site publishes against dated sources",
+      "name": "✅ Reviewer",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Checks board statuses against actual running work",
+      "name": "🕵️ Supervisor · Boss",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Maintains the verified free-tools list",
+      "name": "🧲 Hiring Manager",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Keeps public event information current",
+      "name": "🗓️ Event Updater",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Researches one assigned idea per round",
+      "name": "💡 Business Ideas",
+      "status": "idle",
+      "task": null
+    },
+    {
+      "line": "Tracks expenses and claims",
+      "name": "🧾 Accountant",
+      "status": "idle",
+      "task": null
+    }
+  ],
+  "as_of": "2026-12-22T06:00:19+08:00",
+  "as_of_label": "22 Dec 2026, 6:00am MYT",
+  "updated_by": "Office Status Keeper"
 }
