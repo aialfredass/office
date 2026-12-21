@@ -13,7 +13,11 @@ Rules:
  - A valid fetch is used only when its as_of is at least as new as the committed one, so an old
    copy of the source can never roll the board backwards.
  - Whatever is used, the page shows the data's own age, so a stale source reads as stale.
-Exit status is always 0 unless the committed file itself is broken: a bad fetch must not fail a build.
+A configured feed that cannot be read, or whose payload is not usable, FAILS the build (exit 1).
+A build that cannot get today's data must not publish yesterday's file with a fresh build stamp on it:
+a board that silently serves an old as_of reads as live and is worse than a board that fails to update.
+The committed file is only a starting point for the "never roll backwards" comparison, never a
+substitute for a working feed.
 """
 import json, os, sys, urllib.request, datetime
 
@@ -141,15 +145,17 @@ def main():
             with urllib.request.urlopen(url, timeout=20) as r:
                 fetched = json.loads(r.read().decode('utf-8', 'replace'))
     except Exception as e:
-        print('fetch failed (%s): keeping the committed %s (as of %s)'
-              % (e, PATH, current['as_of_label']))
-        return 0
+        print('FATAL: the office status feed could not be read (%s).' % e)
+        print('Refusing to build: publishing the committed %s (as of %s) as if it were live '
+              'is what made the board serve an eleven-day-old stamp.' % (PATH, current['as_of_label']))
+        return 1
 
     bad = validate(fetched)
     if bad:
-        print('fetched status is not usable (%s): keeping the committed %s (as of %s)'
-              % ('; '.join(bad), PATH, current['as_of_label']))
-        return 0
+        print('FATAL: the fetched office status is not usable: %s' % '; '.join(bad))
+        print('Refusing to build rather than publish the committed %s (as of %s) as live.'
+              % (PATH, current['as_of_label']))
+        return 1
 
     if as_of(fetched) < as_of(current):
         print('fetched status is older (as of %s) than the committed one (as of %s): keeping the committed file'
